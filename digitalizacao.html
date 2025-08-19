@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Digitalização — Estudio ABC</title>
+  <meta name="description" content="Digitalização profissional de fotos, obras de arte, negativos, com máxima fidelidade para impressão Fine Art, acervos e restauração." />
+  
+  <!-- Fonte Montserrat (padrão do estudio) -->
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --laranja: #F15A29;
+      --cinza: #fcfcfc;
+      --cinza-claro: #f6f6f7;
+      --cinza-medio: #d9d9d9;
+      --cinza-texto: #7b7b7b;
+      --borda: #e0e0e0;
+    }
+    
+    * {
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: 'Montserrat', Arial, sans-serif;
+      background: var(--cinza);
+      margin: 0;
+      padding: 0;
+      color: #232323;
+      line-height: 1.5;
+    }
+    
+    /* Header */
+    header {
+      background: #fff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 24px 60px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+    }
+    
+    .logo-block {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-width: 150px;
+      line-height: 1.12;
+    }
+    
+    .logo-name {
+      font-family: Tahoma, Geneva, Verdana, sans-serif;
+      font-style: normal;
+      font-weight: normal;
+      font-size: 1.45rem;
+      color: #222;
+      letter-spacing: 0.03em;
+      margin-bottom: 0;
+      text-align: center;
+      text-transform: none;
+    }
+    
+    .logo-sub {
+      font-family: Tahoma, Geneva, Verdana, sans-serif;
+      font-style: normal;
+      font-weight: normal;
+      font-size: 0.82rem;
+      color: #666;
+      letter-spacing: 0.09em;
+      text-transform: lowercase;
+      text-align: center;
+      margin: 0;
+      padding: 0;
+    }
+    
+    nav a {
+      margin-left: 30px;
+      font-weight: 500;
+      color: #555;
+      text-decoration: none;
+      font-size: 0.875rem;
+      transition: color .3s;
+      letter-spacing: .05em;
+    }
+    
+    nav a:hover {
+      color: #F15A29;
+      text-decoration: underline;
+    }
+    
+    nav a.active {
+      color: #F15A29;
+      text-decoration: underline;
+    }
+
+    /* Banner */
+    .banner-img-wrap {
+      width: 100vw;
+      height: 62vh;
+      min-height: 300px;
+      max-height: 420px;
+      position: relative;
+      overflow: hidden;
+      margin: 0 0 12px 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #ecebe6;
+      z-index: 1;
+    }
+    
+    .banner-img {
+      width: 100vw;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 48%;
+      display: block;
+      margin: 0;
+      border: none;
+      filter: brightness(0.96);
+    }
+
+    /* Main content */
+    .content-container {
+      max-width: 1100px;
+      margin: 62px auto 38px auto;
+      padding: 0 3vw;
+      box-sizing: border-box;
+      font-family: 'Montserrat', sans-serif;
+      color: #444;
+    }
+    
+    .main-feature-title {
+      font-size: 2.3rem;
+      font-weight: 750;
+      color: #1a1a1a;
+      margin: 0 0 7px 0;
+      line-height: 1.13;
+      letter-spacing: .012em;
+      text-align: left;
+      border-left: 4px solid #F15A29;
+      padding-left: 14px;
+      display: inline-block;
+      max-width: 100%;
+    }
+    
+    .main-feature-highlight {
+      font-size: 1.21rem;
+      color: #232323;
+      font-weight: 600;
+      margin: 0 0 24px 0;
+      line-height: 1.28;
+      letter-spacing: .009em;
+      text-align: left;
+      border-left: 4px solid #F15A29;
+      padding-left: 14px;
+      display: inline-block;
+      max-width: 100%;
+    }
+
+    /* FLEX e altura igual nos blocos de conteúdo principais */
+    .main-feature-section {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 36px;
+      justify-content: space-between;
+      margin-top: 36px;
+      margin-bottom: 24px;
+      align-items: stretch; /* força altura igual */
+    }
+    
+    .main-feature-img {
+      flex: 1 1 340px;
+      max-width: 340px;
+      /* altura agora depende do texto ao lado */
+      height: 100%;
+      min-width: 220px;
+      align-self: stretch; /* força ocupar toda a altura do container */
+      box-shadow: 0 2px 16px rgba(80,90,100,0.10);
+      border-radius: 0; /* remove borda arredondada */
+      object-fit: cover;
+      margin-bottom: 0;
+    }
+    
+    .main-feature-text-block {
+      flex: 2 1 410px;
+      min-width: 250px;
+      max-width: 670px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      justify-content: center;
+    }
+    
+    .main-feature-desc {
+      font-size: 1.15rem;
+      color: #444;
+      line-height: 1.9;
+      letter-spacing: .009em;
+      margin-bottom: 0;
+    }
+    
+    .possibilities-list {
+      color: #222;
+      margin-top: 8px;
+      margin-bottom: 8px;
+      padding-left: 16px;
+      font-size: 1.05rem;
+    }
+    
+    .art-cert {
+      border-left: 4px solid #F15A29;
+      padding-left: 17px;
+      margin: 34px 0 0 0;
+      background: #faf8f4;
+      font-size: 1.08rem;
+      line-height: 1.6;
+      color: #232323;
+      font-weight: 500;
+    }
+
+    .columns-examples {
+      display: flex;
+      gap: 38px;
+      flex-wrap: wrap;
+      margin: 28px 0 12px;
+    }
+    
+    .column {
+      flex: 1 1 300px;
+      min-width: 220px;
+      max-width: 390px;
+      background: #f3f2ee;
+      border-radius: 7px;
+      box-shadow: 0 2px 14px rgba(150,150,150,0.05);
+      padding: 22px 18px 14px;
+      font-size: 1rem;
+      color: #323232;
+      margin-bottom: 14px;
+      text-align: center;
+    }
+    
+    .column img {
+      width: 100%;
+      max-width: 240px;
+      height: 100px;
+      object-fit: cover;
+      margin-bottom: 14px;
+      border-radius: 0; /* remove bordas arredondadas das imagens das colunas */
+    }
+
+    /* ===== SEÇÃO FALE CONOSCO - FOOTER PADRÃO ===== */
+    .contato-rodape {
+      background: #333333;
+      border-top: 1px solid #555555;
+      padding: 32px 16px 32px 16px;
+      margin-top: 50px;
+      color: #f0f0f0;
+      font-weight: 500;
+    }
+    
+    .contato-rodape h2 {
+      color: #F15A29;
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 20px;
+      border-left: 4px solid #F15A29;
+      padding-left: 12px;
+      max-width: 950px;
+      margin-left: auto;
+      margin-right: auto;
+      text-align: left;
+    }
+    
+    .contato-bloco {
+      max-width: 950px;
+      margin: 0 auto;
+      display: flex;
+      gap: 32px;
+      flex-wrap: nowrap;
+      justify-content: space-between;
+      align-items: stretch;
+      color: #f0f0f0;
+      min-height: 420px;
+    }
+    
+    .contato-info-col {
+      flex: 1 1 300px;
+      min-width: 280px;
+      line-height: 1.6;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      text-align: left;
+    }
+    
+    .contato-info-col strong {
+      font-size: 1.1rem;
+      display: block;
+      margin-bottom: 12px;
+      color: #fff;
+      text-align: left;
+    }
+    
+    .contato-info-col .address-text {
+      margin-bottom: 28px;
+      color: #fff;
+      font-size: 1rem;
+      line-height: 1.4;
+      text-align: left;
+    }
+    
+    .contato-mapa-iframe {
+      border: 0;
+      border-radius: 7px;
+      width: 100%;
+      height: 270px;
+      min-height: 200px;
+      box-shadow: 0 1.5px 11px rgba(120,120,120,0.09);
+      margin-bottom: 26px;
+      flex-shrink: 0;
+      display: block;
+    }
+    
+    .contato-links {
+      display: flex;
+      gap: 28px;
+      justify-content: center;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    
+    .contato-btn {
+      border: 1.5px solid #f0f0f0;
+      color: #f0f0f0;
+      padding: 7px 18px;
+      border-radius: 5px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 1rem;
+      background: transparent;
+      transition: color .13s, border .13s, background .10s;
+      cursor: pointer;
+    }
+    
+    .contato-btn:hover,
+    .contato-btn:focus {
+      color: #F15A29;
+      border-color: #F15A29;
+      background: #1a1a1a;
+    }
+    
+    /* FORMULÁRIO MELHORADO */
+    .contato-form-col {
+      flex: 1 1 320px;
+      min-width: 280px;
+      background: #3a3a3a;
+      border-radius: 12px;
+      padding: 25px 25px 20px 25px;
+      box-sizing: border-box;
+      color: #f0f0f0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+      border: 1px solid #4a4a4a;
+    }
+    
+    .contato-form-col form {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    
+    .contato-form-col label {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: #f0f0f0;
+      display: block;
+    }
+    
+    .contato-form-col input,
+    .contato-form-col textarea {
+      width: 100%;
+      padding: 12px 15px;
+      border: 1px solid #666666;
+      border-radius: 6px;
+      background: #2a2a2a;
+      color: #f0f0f0;
+      font-size: 0.98rem;
+      box-sizing: border-box;
+      resize: vertical;
+      outline: none;
+      transition: all 0.3s ease;
+      font-family: inherit;
+    }
+    
+    .contato-form-col input::placeholder,
+    .contato-form-col textarea::placeholder {
+      color: #aaaaaa;
+    }
+    
+    .contato-form-col input:focus,
+    .contato-form-col textarea:focus {
+      border-color: #F15A29;
+      background: #333333;
+      box-shadow: 0 0 0 2px rgba(241, 90, 41, 0.2);
+    }
+    
+    .contato-form-col textarea {
+      min-height: 100px;
+      max-height: 200px;
+    }
+    
+    .contato-form-col button[type="submit"] {
+      margin-top: 8px;
+      background: linear-gradient(135deg, #F15A29, #e74c3c);
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 1.05rem;
+      padding: 12px 0;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    
+    .contato-form-col button[type="submit"]:hover,
+    .contato-form-col button[type="submit"]:focus {
+      background: linear-gradient(135deg, #e74c3c, #d44820);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 15px rgba(241, 90, 41, 0.3);
+    }
+    
+    /* Footer Copyright */
+    .footer-copyright {
+      background: #1a1a1a;
+      color: #999999;
+      text-align: center;
+      padding: 15px;
+      font-size: 0.85rem;
+      border-top: 1px solid #404040;
+    }
+
+    /* Responsive */
+    @media (max-width: 950px) {
+      header {
+        padding: 18px 22px;
+      }
+      
+      .content-container {
+        max-width: 95vw;
+        padding: 18px 2vw 7px 2vw;
+      }
+      
+      nav a {
+        margin-left: 15px;
+      }
+      
+      .main-feature-section, 
+      .columns-examples {
+        flex-direction: column;
+        gap: 24px;
+      }
+      
+      .main-feature-img, 
+      .column img {
+        max-width: 100%;
+        height: auto;
+        align-self: auto;
+      }
+      
+      .main-feature-title, 
+      .main-feature-highlight {
+        font-size: 1.37rem;
+        padding-left: 10px;
+        border-left-width: 3px;
+      }
+      
+      .main-feature-highlight {
+        font-size: 1rem;
+        max-width: 95vw;
+      }
+      
+      .main-feature-desc, 
+      .possibilities-list {
+        font-size: 1rem;
+      }
+      
+      .contato-bloco {
+        flex-direction: column;
+        min-height: auto;
+      }
+      
+      .contato-info-col,
+      .contato-form-col {
+        min-width: 100%;
+        margin-bottom: 24px;
+      }
+      
+      .contato-links {
+        margin-bottom: 0;
+      }
+      
+      .contato-mapa-iframe {
+        height: 240px;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .banner-img-wrap { 
+        height: 120px; 
+      }
+      
+      .contato-form-col button[type="submit"] { 
+        width: 100%; 
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo-block">
+      <a href="index.html" style="text-decoration: none; color: inherit; display: flex; flex-direction: column; align-items: center;">
+        <span class="logo-name">estudioabc</span>
+        <span class="logo-sub">fineart/photo</span>
+      </a>
+    </div>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="apresentacao.html">Apresentação</a>
+      <a href="papeis.html">Papéis</a>
+      <a href="molduras.html">Molduras</a>
+      <a href="digitalizacao.html" class="active">Digitalização</a>
+      <a href="simulador.html">Simulador</a>
+    </nav>
+  </header>
+
+  <div class="banner-img-wrap">
+    <img src="banner_digitalizacao.jpg" alt="Banner digitalização fine art" class="banner-img" />
+  </div>
+
+  <main class="content-container">
+    <div class="main-feature-title">Digitalização Fine Art de Obra Original</div>
+    <div class="main-feature-highlight">
+      Da sua obra física à reprodução perfeita: registro profissional certificado, pronto para impressão Fine Art de alto padrão.
+    </div>
+
+    <div class="main-feature-section">
+      <img src="digital_scan_artist.jpg" alt="Profissional digitalizando obra de arte com equipamento de alta precisão" class="main-feature-img" />
+      <div class="main-feature-text-block">
+        <div class="main-feature-desc">
+          A <strong>digitalização de obras originais</strong> realizada pelo Estudio ABC é um processo técnico minucioso criado para transformar pinturas, gravuras, fotografias, desenhos ou negativos em arquivos digitais prontos para <strong>impressão Fine Art</strong>. Aqui, seguimos as rigorosas <strong>diretrizes Metamorfoze</strong> — protocolo de conservação e reprodução digital utilizado pelas maiores instituições do mundo, como o <em>Rijksmuseum</em> (Museu Nacional da Holanda). Isso garante o máximo respeito à sua criação, preservando nuances de cor, textura e detalhes essenciais para uma reprodução fiel ao original.
+        </div>
+        <div class="main-feature-desc">
+          Utilizamos equipamentos de alta resolução, controle preciso de luz e cor, além de calibração profissional, para que cada reprodução conserve toda a expressividade e intenção do artista. O laudo técnico de digitalização – caso desejado – pode respaldar <strong>edições e tiragens limitadas certificadas</strong> pelo próprio artista.
+        </div>
+      </div>
+    </div>
+
+    <div class="main-feature-section" style="margin-top: 0;">
+      <div class="main-feature-text-block">
+        <div class="main-feature-desc">
+          <strong>Por que digitalizar sua obra assim?</strong>
+          Uma digitalização de excelência abre um universo de possibilidades para o artista:
+          <ul class="possibilities-list">
+            <li><strong>Impressões Fine Art</strong> vendidas em diferentes tamanhos, suportes e papéis – fiel ao original e com altíssimo valor agregado.</li>
+            <li><strong>Licenciamento comercial</strong> da imagem para colecionadores, acervos, museus e galerias.</li>
+            <li><strong>Reprodução para certames, exposições, catálogos e premiações internacionais.</strong></li>
+            <li><strong>Arquivo digital.</strong> Preservação segura contra incêndio, roubo ou degradação do suporte físico.</li>
+            <li><strong>Divulgação profissional.</strong> Imagem perfeita para portfólio, marketing, mídia e redes sociais.</li>
+          </ul>
+        </div>
+      </div>
+      <img src="digitalizacao_fidelidade.jpg" alt="Comparação de detalhes entre obra original e digitalização Fine Art" class="main-feature-img" />
+    </div>
+
+    <div class="art-cert">
+      <strong>Processo técnico e certificado:</strong><br>
+      Seguimos padrões internacionais para garantir reprodução fiel e <strong>qualidade museológica</strong>. Cada arquivo pode ser <u>certificado pelo próprio artista</u>, garantindo valor único à tiragem Fine Art. Trabalhar com impressão Fine Art significa abrir portas para novas coleções, aumentar o valor comercial do seu trabalho e compartilhar sua produção em diferentes formatos, tamanhos e papéis premium (algodão, baryta, canvas e outros).
+    </div>
+
+    <div class="columns-examples">
+      <div class="column">
+        <img src="fineart_sizes.jpg" alt="Diferentes tamanhos de impressões Fine Art expostos em parede" />
+        <strong>Vários tamanhos para cada projeto</strong><br>
+        A digitalização de alta resolução permite impressões pequenas ou murais com qualidade inalterada.
+      </div>
+      <div class="column">
+        <img src="papel_fineart.jpg" alt="Amostras de papéis Fine Art de algodão para impressão artística" />
+        <strong>Escolha entre papéis artísticos</strong><br>
+        Você define o toque, brilho e textura: algodão, baryta, canvas – todos acid free, certificados.
+      </div>
+      <div class="column">
+        <img src="edicao_certificada.jpg" alt="Certificado de autenticidade de tiragem assinada por artista" />
+        <strong>Certificação & valor agregado</strong><br>
+        Emissão de certificados numerados e assinados pelo artista, ideal para coleções e tiragens limitadas.
+      </div>
+    </div>
+  </main>
+
+  <!-- Seção Fale Conosco -->
+  <section class="contato-rodape" aria-label="Fale conosco">
+    <h2>Fale conosco</h2>
+    <div class="contato-bloco">
+      <div class="contato-info-col">
+        <strong>Endereço do Estúdio</strong>
+        <div class="address-text">
+          Rua das Laranjeiras, 923 — Bairro Campestre<br />
+          Santo André — SP
+        </div>
+        <iframe
+          class="contato-mapa-iframe"
+          src="https://www.google.com/maps?q=Rua+das+Laranjeiras,+923,+Bairro+Campestre,+Santo+André,+SP&output=embed"
+          allowfullscreen=""
+          loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade"
+          title="Mapa do Estudio ABC"
+        ></iframe>
+        <div class="contato-links">
+          <a class="contato-btn" href="https://wa.me/5511965698339?text=Olá,%20acabei%20de%20visitar%20o%20site%20do%20Estudio%20ABC%20e%20gostaria%20de%20falar%20com%20vocês." target="_blank" rel="noopener" aria-label="WhatsApp">
+            WhatsApp
+          </a>
+          <a class="contato-btn" href="https://instagram.com/fineart.estudioabc" target="_blank" rel="noopener" aria-label="Instagram">
+            Instagram
+          </a>
+        </div>
+      </div>
+      <div class="contato-form-col">
+        <form id="form-contato" autocomplete="off" onsubmit="enviarFormularioContato(event)">
+          <label for="form-nome">Nome *</label>
+          <input type="text" id="form-nome" name="nome" placeholder="Seu nome completo" required />
+          <label for="form-telefone">Telefone</label>
+          <input type="tel" id="form-telefone" name="telefone" placeholder="(XX) XXXXX-XXXX" />
+          <label for="form-mensagem">Mensagem *</label>
+          <textarea id="form-mensagem" name="mensagem" placeholder="Descreva seu projeto, dúvidas ou orçamento" required></textarea>
+          <button type="submit">Enviar mensagem</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer Copyright -->
+  <footer class="footer-copyright">
+    &copy; 2025 estudioabc. Todos os direitos reservados.
+  </footer>
+
+  <script>
+    function enviarFormularioContato(e) {
+      e.preventDefault();
+      
+      const nome = document.getElementById('form-nome').value.trim();
+      const telefone = document.getElementById('form-telefone').value.trim();
+      const mensagem = document.getElementById('form-mensagem').value.trim();
+      
+      if (!nome || !mensagem) {
+        alert("Por favor, preencha pelo menos o nome e a mensagem.");
+        return;
+      }
+      
+      const corpo = encodeURIComponent(`Nome: ${nome}\nTelefone: ${telefone}\nMensagem: ${mensagem}`);
+      const mailtoLink = `mailto:arte@estudioabc.com.br?subject=Contato via site Estudio ABC&body=${corpo}`;
+      
+      window.location.href = mailtoLink;
+    }
+  </script>
+</body>
+</html>

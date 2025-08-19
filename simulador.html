@@ -1,0 +1,3971 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"/>
+  <title>Simulador de Quadros — Estudio ABC</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet"/>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.css" rel="stylesheet"/>
+  <style>
+    :root {
+      --laranja: #F15A29;
+      --cinza: #fcfcfc;
+      --cinza-claro: #f6f6f7;
+      --cinza-medio: #d9d9d9;
+      --cinza-texto: #7b7b7b;
+      --borda: #e0e0e0;
+      --frame-preta: #232323;
+      --frame-branca: #ffffff;
+      --frame-madeira: #A06323;
+      --verde: #28a745;
+      --azul: #007bff;
+    }
+    
+    * {
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: 'Montserrat', Arial, sans-serif;
+      background: var(--cinza);
+      margin: 0; 
+      padding: 0;
+      color: #232323;
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+    
+    /* Header */
+    header {
+      background: #fff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 24px 60px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+    }
+    
+    .logo-block {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-width: 150px;
+      line-height: 1.12;
+    }
+    
+    .logo-name {
+      font-family: Tahoma, Geneva, Verdana, sans-serif;
+      font-style: normal;
+      font-weight: normal;
+      font-size: 1.45rem;
+      color: #222;
+      letter-spacing: 0.03em;
+      margin-bottom: 0;
+      text-align: center;
+      text-transform: none;
+    }
+    
+    .logo-sub {
+      font-family: Tahoma, Geneva, Verdana, sans-serif;
+      font-style: normal;
+      font-weight: normal;
+      font-size: 0.82rem;
+      color: #666;
+      letter-spacing: 0.09em;
+      text-transform: lowercase;
+      text-align: center;
+      margin: 0;
+      padding: 0;
+    }
+    
+    nav a {
+      margin-left: 30px;
+      font-weight: 500;
+      color: #555;
+      text-decoration: none;
+      font-size: 0.875rem;
+      transition: color .3s;
+      letter-spacing: .05em;
+    }
+    
+    nav a:hover {
+      color: #F15A29;
+      text-decoration: underline;
+    }
+    
+    nav a.active {
+      color: #F15A29;
+      text-decoration: underline;
+    }
+    
+    /* Main container */
+    main {
+      max-width: 1200px;
+      margin: 34px auto 32px auto;
+      background: #fff;
+      box-shadow: 0 10px 38px rgba(0,0,0,0.08);
+      border-radius: 16px;
+      overflow: hidden;
+      min-height: 700px;
+    }
+    
+    .wizard-navbar {
+      background: var(--cinza-claro);
+      border-bottom: 1px solid var(--borda);
+      display: flex;
+      justify-content: center;
+    }
+    
+    .wizard-step {
+      flex: 1;
+      text-align: center;
+      padding: 18px 20px 13px 20px;
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: #aaa;
+      border-bottom: 3px solid transparent;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      position: relative;
+    }
+    
+    .wizard-step.active {
+      color: var(--laranja);
+      border-bottom-color: var(--laranja);
+      background: #fff;
+    }
+    
+    .wizard-step.completed {
+      color: #28a745;
+    }
+    
+    .wizard-content {
+      padding: 40px;
+      min-height: 600px;
+    }
+    
+    .wizard-page {
+      display: none;
+      animation: fadeIn 0.3s ease;
+    }
+    
+    .wizard-page.active {
+      display: block;
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    /* Step headers */
+    .step-header {
+      display: flex;
+      align-items: center;
+      margin-bottom: 30px;
+    }
+    
+    .step-header .bar {
+      width: 5px;
+      height: 30px;
+      background: var(--laranja);
+      border-radius: 3px;
+      margin-right: 15px;
+    }
+    
+    .step-header h2 {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: #232323;
+      margin: 0;
+    }
+
+    /* Price Display */
+    .price-display {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background: white;
+      border: 2px solid var(--laranja);
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+      min-width: 280px;
+      z-index: 1000;
+      font-family: 'Montserrat', sans-serif;
+    }
+
+    .price-display.hidden {
+      display: none;
+    }
+
+    .price-title {
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: #333;
+      margin-bottom: 15px;
+      text-align: center;
+      border-bottom: 1px solid #eee;
+      padding-bottom: 10px;
+    }
+
+    .price-line {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      font-size: 0.9rem;
+    }
+
+    .price-line.total {
+      font-weight: 700;
+      font-size: 1.1rem;
+      margin-top: 15px;
+      padding-top: 15px;
+      border-top: 2px solid var(--laranja);
+      color: var(--laranja);
+    }
+
+    .price-line.discount {
+      color: var(--verde);
+    }
+
+    .price-line.express {
+      color: #dc3545;
+    }
+    
+    /* Upload styles */
+    .upload-container {
+      max-width: 600px;
+      margin: 0 auto;
+      text-align: center;
+    }
+    
+    .upload-zone {
+      border: 2px dashed #ddd;
+      border-radius: 12px;
+      padding: 60px 20px;
+      background: #f9f9f9;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      margin-bottom: 20px;
+    }
+    
+    .upload-zone:hover, .upload-zone.dragover {
+      border-color: var(--laranja);
+      background: #fff5f1;
+    }
+    
+    .upload-zone.has-image {
+      padding: 20px;
+      border-style: solid;
+      border-color: #ddd;
+    }
+    
+    .upload-icon {
+      font-size: 3rem;
+      color: #ccc;
+      margin-bottom: 20px;
+    }
+    
+    .upload-text {
+      font-size: 1.1rem;
+      color: #666;
+      margin-bottom: 15px;
+    }
+    
+    .upload-preview {
+      max-width: 100%;
+      max-height: 400px;
+      border-radius: 8px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+    }
+    
+    .file-input {
+      display: none;
+    }
+    
+    .upload-btn {
+      background: var(--laranja);
+      color: white;
+      border: none;
+      padding: 12px 30px;
+      border-radius: 6px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.3s ease;
+    }
+    
+    .upload-btn:hover {
+      background: #d44820;
+    }
+    
+    .image-info {
+      margin-top: 20px;
+      padding: 15px;
+      background: #f0f9ff;
+      border-radius: 8px;
+      color: #0066cc;
+      font-size: 0.9rem;
+      text-align: left;
+    }
+    
+    /* Crop styles */
+    .crop-container {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+    
+    .crop-preview {
+      margin-bottom: 30px;
+      text-align: center;
+      height: 500px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: #f8f8f8;
+      border-radius: 8px;
+    }
+    
+    .crop-image {
+      max-width: 100%;
+      max-height: 100%;
+      border-radius: 8px;
+    }
+    
+    .aspect-ratio-controls {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      margin-bottom: 30px;
+      flex-wrap: wrap;
+    }
+    
+    .aspect-btn {
+      padding: 10px 20px;
+      border: 2px solid #ddd;
+      background: white;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.3s ease;
+    }
+    
+    .aspect-btn.active {
+      border-color: var(--laranja);
+      background: var(--laranja);
+      color: white;
+    }
+    
+    /* Crop warning */
+    .crop-warning {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      background: #fff3cd;
+      border: 1px solid #ffc107;
+      border-radius: 8px;
+      padding: 15px;
+      margin: 20px 0;
+      max-width: 600px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    
+    .warning-icon {
+      font-size: 1.2rem;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    
+    .warning-text {
+      font-size: 0.9rem;
+      color: #856404;
+      line-height: 1.4;
+    }
+    
+    /* Type selection */
+    .type-container {
+      max-width: 800px;
+      margin: 0 auto;
+      text-align: center;
+    }
+    
+    .type-options {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 30px;
+      margin-bottom: 40px;
+    }
+    
+    .type-option {
+      background: #f9f9f9;
+      border: 3px solid #e0e0e0;
+      border-radius: 12px;
+      padding: 40px 20px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-align: center;
+    }
+    
+    .type-option:hover {
+      border-color: var(--laranja);
+      background: #fff5f1;
+    }
+    
+    .type-option.selected {
+      border-color: var(--laranja);
+      background: #fff5f1;
+      box-shadow: 0 4px 20px rgba(241, 90, 41, 0.1);
+    }
+    
+    .type-option h3 {
+      font-size: 1.3rem;
+      font-weight: 700;
+      margin: 0 0 10px 0;
+      color: #333;
+    }
+    
+    .type-option p {
+      color: #666;
+      font-size: 1rem;
+      margin: 0;
+    }
+    
+    /* Frame type selection */
+    .frame-type-container {
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+    
+    .frame-types-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 25px;
+      margin-bottom: 40px;
+    }
+    
+    .frame-type-option {
+      background: #f9f9f9;
+      border: 3px solid #e0e0e0;
+      border-radius: 12px;
+      padding: 20px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-align: center;
+    }
+    
+    .frame-type-option:hover {
+      border-color: var(--laranja);
+      background: #fff5f1;
+    }
+    
+    .frame-type-option.selected {
+      border-color: var(--laranja);
+      background: #fff5f1;
+      box-shadow: 0 4px 20px rgba(241, 90, 41, 0.1);
+    }
+    
+    .frame-type-image {
+      width: 100%;
+      height: 180px;
+      background: #e0e0e0;
+      border-radius: 8px;
+      margin-bottom: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.9rem;
+      color: #666;
+      background-size: cover;
+      background-position: center;
+    }
+    
+    .frame-type-option h3 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin: 0 0 8px 0;
+      color: #333;
+    }
+    
+    .frame-type-option p {
+      color: #666;
+      font-size: 0.9rem;
+      margin: 0;
+      line-height: 1.4;
+    }
+    
+    /* Frame configuration */
+    .frame-container {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 40px;
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+    
+    .frame-preview {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: #f5f5f5;
+      border-radius: 12px;
+      padding: 30px;
+      min-height: 600px;
+      position: relative;
+    }
+    
+    .frame-preview-inner {
+      position: relative;
+      transition: all 0.3s ease;
+    }
+    
+    .frame-preview img {
+      width: 400px !important;
+      height: auto !important;
+      max-height: 500px !important;
+    }
+    
+    .frame-options {
+      display: flex;
+      flex-direction: column;
+      gap: 25px;
+    }
+    
+    .option-group {
+      background: #f9f9f9;
+      padding: 20px;
+      border-radius: 8px;
+    }
+    
+    .option-group h3 {
+      margin: 0 0 15px 0;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #333;
+    }
+    
+    .radio-group {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    
+    .radio-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+    
+    .radio-item input {
+      margin: 0;
+    }
+    
+    .checkbox-group {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    
+    .checkbox-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+    
+    .checkbox-item input {
+      margin: 0;
+    }
+    
+    .slider-group {
+      margin-bottom: 15px;
+    }
+    
+    .slider-group label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: #333;
+    }
+    
+    .slider {
+      width: 100%;
+      height: 6px;
+      border-radius: 3px;
+      background: #ddd;
+      outline: none;
+      cursor: pointer;
+    }
+    
+    .slider-value {
+      text-align: right;
+      font-size: 0.9rem;
+      color: #666;
+      margin-top: 5px;
+    }
+    
+    .color-options {
+      display: flex;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    
+    .color-btn {
+      width: 40px;
+      height: 40px;
+      border: 3px solid transparent;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    
+    .color-btn.active {
+      border-color: var(--laranja);
+      box-shadow: 0 0 10px rgba(241, 90, 41, 0.3);
+    }
+    
+    .color-btn.black { background: #232323; }
+    .color-btn.white { background: #ffffff; border: 1px solid #ddd; }
+    .color-btn.wood { background: #A06323; }
+    
+    /* Paspatur color buttons */
+    .paspatur-colors {
+      display: flex;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    
+    .paspatur-color-btn {
+      width: 40px;
+      height: 40px;
+      border: 3px solid transparent;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    
+    .paspatur-color-btn.active {
+      border-color: var(--laranja);
+      box-shadow: 0 0 10px rgba(241, 90, 41, 0.3);
+    }
+    
+    /* Glass options */
+    .glass-options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    
+    .glass-option {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      padding: 5px 0;
+    }
+    
+    .glass-option input[type="checkbox"] {
+      margin: 0;
+    }
+    
+    /* Artist discount section */
+    .artist-discount {
+      background: linear-gradient(135deg, #e3f2fd, #f3e5f5);
+      border: 2px solid #2196f3;
+      border-radius: 12px;
+      padding: 20px;
+      margin: 20px 0;
+    }
+
+    .artist-discount h3 {
+      color: #1976d2;
+      margin: 0 0 15px 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .artist-discount p {
+      margin: 0 0 15px 0;
+      color: #333;
+      font-size: 0.95rem;
+    }
+
+    .artist-form {
+      display: grid;
+      gap: 15px;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+    
+    .form-group label {
+      display: block;
+      margin-bottom: 5px;
+      font-weight: 600;
+    }
+    
+    .form-group input,
+    .form-group textarea,
+    .form-group select {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      font-family: inherit;
+      font-size: 1rem;
+    }
+    
+    .form-group textarea {
+      height: 100px;
+      resize: vertical;
+    }
+
+    /* Express service */
+    .express-service {
+      background: linear-gradient(135deg, #fff3cd, #f8d7da);
+      border: 2px solid #ffc107;
+      border-radius: 12px;
+      padding: 20px;
+      margin: 20px 0;
+    }
+
+    .express-service h3 {
+      color: #856404;
+      margin: 0 0 15px 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Shipping section */
+    .shipping-section {
+      background: #f0f9ff;
+      border: 2px solid #0ea5e9;
+      border-radius: 12px;
+      padding: 20px;
+      margin: 20px 0;
+    }
+
+    .shipping-section h3 {
+      color: #0369a1;
+      margin: 0 0 15px 0;
+    }
+
+    .cep-input {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 15px;
+    }
+
+    .cep-input input {
+      flex: 1;
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+    }
+
+    .cep-input button {
+      padding: 10px 20px;
+      background: #0ea5e9;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .shipping-options {
+      display: grid;
+      gap: 10px;
+    }
+
+    .shipping-option {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 15px;
+      border: 2px solid #e0e0e0;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .shipping-option:hover,
+    .shipping-option.selected {
+      border-color: #0ea5e9;
+      background: #f0f9ff;
+    }
+
+    .shipping-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .shipping-price {
+      font-weight: 700;
+      color: #0369a1;
+    }
+    
+    /* Navigation buttons */
+    .nav-buttons {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 40px;
+      gap: 20px;
+    }
+    
+    .btn {
+      padding: 12px 30px;
+      border: none;
+      border-radius: 6px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    
+    .btn-primary {
+      background: var(--laranja);
+      color: white;
+    }
+    
+    .btn-primary:hover:not(:disabled) {
+      background: #d44820;
+    }
+    
+    .btn-secondary {
+      background: #6c757d;
+      color: white;
+    }
+    
+    .btn-secondary:hover {
+      background: #5a6268;
+    }
+
+    .btn-success {
+      background: var(--verde);
+      color: white;
+    }
+
+    .btn-success:hover:not(:disabled) {
+      background: #218838;
+    }
+    
+    .btn:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+      opacity: 0.6;
+    }
+    
+    /* Review section */
+    .review-container {
+      max-width: 800px;
+      margin: 0 auto;
+    }
+    
+    .review-preview {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+    
+    .review-details {
+      background: #f9f9f9;
+      padding: 25px;
+      border-radius: 8px;
+      margin-bottom: 30px;
+    }
+    
+    .review-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid #eee;
+    }
+    
+    .review-row:last-child {
+      border-bottom: none;
+      font-weight: 700;
+      font-size: 1.1rem;
+    }
+
+    /* Payment section */
+    .payment-section {
+      background: #f0fdf4;
+      border: 2px solid #22c55e;
+      border-radius: 12px;
+      padding: 20px;
+      margin: 20px 0;
+    }
+
+    .payment-section h3 {
+      color: #15803d;
+      margin: 0 0 15px 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    /* Success page */
+    .success-container {
+      text-align: center;
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 40px 20px;
+    }
+    
+    .success-icon {
+      font-size: 4rem;
+      color: #28a745;
+      margin-bottom: 20px;
+    }
+    
+    .success-container h2 {
+      color: #28a745;
+      margin-bottom: 20px;
+    }
+    
+    /* Loading spinner */
+    .loading {
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      border: 3px solid rgba(0,0,0,.1);
+      border-radius: 50%;
+      border-top-color: var(--laranja);
+      animation: spin 1s ease-in-out infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Print configuration */
+    .print-container {
+      max-width: 800px;
+      margin: 0 auto;
+    }
+    
+    .print-preview {
+      text-align: center;
+      margin-bottom: 30px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: #f5f5f5;
+      border-radius: 12px;
+      padding: 30px;
+      min-height: 400px;
+    }
+    
+    .print-options {
+      display: flex;
+      flex-direction: column;
+      gap: 25px;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+    
+    /* Responsive */
+    @media (max-width: 768px) {
+      .price-display {
+        position: relative;
+        top: auto;
+        right: auto;
+        margin: 20px 0;
+      }
+
+      .wizard-content {
+        padding: 20px;
+      }
+      
+      .frame-container,
+      .type-options {
+        grid-template-columns: 1fr;
+        gap: 20px;
+      }
+      
+      .frame-types-grid {
+        grid-template-columns: 1fr;
+      }
+      
+      .wizard-step {
+        font-size: 0.9rem;
+        padding: 15px 10px 10px 10px;
+      }
+      
+      .nav-buttons {
+        flex-direction: column;
+      }
+      
+      .aspect-ratio-controls {
+        justify-content: center;
+      }
+      
+      .aspect-btn {
+        flex: 1;
+        min-width: 120px;
+      }
+
+      .cep-input {
+        flex-direction: column;
+      }
+    }
+    
+    /* ===== SEÇÃO FALE CONOSCO - FOOTER PADRÃO ===== */
+    .contato-rodape {
+      background: #333333;
+      border-top: 1px solid #555555;
+      padding: 32px 16px 32px 16px;
+      margin-top: 50px;
+      color: #f0f0f0;
+      font-weight: 500;
+    }
+    
+    .contato-rodape h2 {
+      color: #F15A29;
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 20px;
+      border-left: 4px solid #F15A29;
+      padding-left: 12px;
+      max-width: 950px;
+      margin-left: auto;
+      margin-right: auto;
+      text-align: left;
+    }
+    
+    .contato-bloco {
+      max-width: 950px;
+      margin: 0 auto;
+      display: flex;
+      gap: 32px;
+      flex-wrap: nowrap;
+      justify-content: space-between;
+      align-items: stretch;
+      color: #f0f0f0;
+      min-height: 420px;
+    }
+    
+    .contato-info-col {
+      flex: 1 1 300px;
+      min-width: 280px;
+      line-height: 1.6;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      text-align: left;
+    }
+    
+    .contato-info-col strong {
+      font-size: 1.1rem;
+      display: block;
+      margin-bottom: 12px;
+      color: #fff;
+      text-align: left;
+    }
+    
+    .contato-info-col .address-text {
+      margin-bottom: 28px;
+      color: #fff;
+      font-size: 1rem;
+      line-height: 1.4;
+      text-align: left;
+    }
+    
+    .contato-mapa-iframe {
+      border: 0;
+      border-radius: 7px;
+      width: 100%;
+      height: 270px;
+      min-height: 200px;
+      box-shadow: 0 1.5px 11px rgba(120,120,120,0.09);
+      margin-bottom: 26px;
+      flex-shrink: 0;
+      display: block;
+    }
+    
+    .contato-links {
+      display: flex;
+      gap: 28px;
+      justify-content: center;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    
+    .contato-btn {
+      border: 1.5px solid #f0f0f0;
+      color: #f0f0f0;
+      padding: 7px 18px;
+      border-radius: 5px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 1rem;
+      background: transparent;
+      transition: color .13s, border .13s, background .10s;
+      cursor: pointer;
+    }
+    
+    .contato-btn:hover,
+    .contato-btn:focus {
+      color: #F15A29;
+      border-color: #F15A29;
+      background: #1a1a1a;
+    }
+    
+    /* FORMULÁRIO MELHORADO */
+    .contato-form-col {
+      flex: 1 1 320px;
+      min-width: 280px;
+      background: #3a3a3a;
+      border-radius: 12px;
+      padding: 25px 25px 20px 25px;
+      box-sizing: border-box;
+      color: #f0f0f0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+      border: 1px solid #4a4a4a;
+    }
+    
+    .contato-form-col form {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    
+    .contato-form-col label {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: #f0f0f0;
+      display: block;
+    }
+    
+    .contato-form-col input,
+    .contato-form-col textarea {
+      width: 100%;
+      padding: 12px 15px;
+      border: 1px solid #666666;
+      border-radius: 6px;
+      background: #2a2a2a;
+      color: #f0f0f0;
+      font-size: 0.98rem;
+      box-sizing: border-box;
+      resize: vertical;
+      outline: none;
+      transition: all 0.3s ease;
+      font-family: inherit;
+    }
+    
+    .contato-form-col input::placeholder,
+    .contato-form-col textarea::placeholder {
+      color: #aaaaaa;
+    }
+    
+    .contato-form-col input:focus,
+    .contato-form-col textarea:focus {
+      border-color: #F15A29;
+      background: #333333;
+      box-shadow: 0 0 0 2px rgba(241, 90, 41, 0.2);
+    }
+    
+    .contato-form-col textarea {
+      min-height: 100px;
+      max-height: 200px;
+    }
+    
+    .contato-form-col button[type="submit"] {
+      margin-top: 8px;
+      background: linear-gradient(135deg, #F15A29, #e74c3c);
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 1.05rem;
+      padding: 12px 0;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    
+    .contato-form-col button[type="submit"]:hover,
+    .contato-form-col button[type="submit"]:focus {
+      background: linear-gradient(135deg, #e74c3c, #d44820);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 15px rgba(241, 90, 41, 0.3);
+    }
+    
+    /* Footer Copyright */
+    .footer-copyright {
+      background: #1a1a1a;
+      color: #999999;
+      text-align: center;
+      padding: 15px;
+      font-size: 0.85rem;
+      border-top: 1px solid #404040;
+    }
+    
+    /* Responsivo Footer */
+    @media (max-width:900px) {
+      .contato-bloco {
+        flex-direction: column;
+        min-height: auto;
+      }
+      .contato-info-col,
+      .contato-form-col {
+        min-width: 100%;
+        margin-bottom: 24px;
+      }
+      .contato-links {
+        margin-bottom: 0;
+      }
+      .contato-mapa-iframe {
+        height: 240px;
+      }
+    }
+    
+    @media (max-width: 480px) {
+      main {
+        margin: 10px;
+        border-radius: 8px;
+      }
+      
+      .upload-zone {
+        padding: 40px 15px;
+      }
+      
+      .wizard-step {
+        font-size: 0.8rem;
+        padding: 12px 5px 8px 5px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo-block">
+      <span class="logo-name">estudioabc</span>
+      <span class="logo-sub">fineart/photo</span>
+    </div>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="apresentacao.html">Apresentação</a>
+      <a href="papeis.html">Papéis</a>
+      <a href="molduras.html">Molduras</a>
+      <a href="digitalizacao.html">Digitalização</a>
+      <a href="simulador.html" class="active">Simulador</a>
+    </nav>
+  </header>
+
+  <!-- Price Display (floating) -->
+  <div class="price-display hidden" id="priceDisplay">
+    <div class="price-title">💰 Orçamento</div>
+    <div id="priceBreakdown"></div>
+  </div>
+
+  <main>
+    <!-- Wizard Navigation -->
+    <div class="wizard-navbar">
+      <div class="wizard-step active" data-step="1">Upload</div>
+      <div class="wizard-step" data-step="2">Ajustar</div>
+      <div class="wizard-step" data-step="3">Tipo</div>
+      <div class="wizard-step" data-step="4">Moldura</div>
+      <div class="wizard-step" data-step="5">Personalizar</div>
+      <div class="wizard-step" data-step="6">Finalizar</div>
+      <div class="wizard-step" data-step="7">Concluído</div>
+    </div>
+
+    <div class="wizard-content">
+      <!-- STEP 1: Upload -->
+      <div class="wizard-page active" data-page="1">
+        <div class="step-header">
+          <div class="bar"></div>
+          <h2>Escolha sua imagem</h2>
+        </div>
+        
+        <div class="upload-container">
+          <div class="upload-zone" id="uploadZone">
+            <div class="upload-content">
+              <div class="upload-icon">+</div>
+              <div class="upload-text">
+                <strong>Clique aqui ou arraste sua imagem</strong><br>
+                Formatos aceitos: JPG, PNG, WEBP
+              </div>
+              <button type="button" class="upload-btn" id="selectFileBtn">
+                Selecionar arquivo
+              </button>
+            </div>
+          </div>
+          
+          <input type="file" id="fileInput" class="file-input" accept="image/*">
+          <div class="image-info" id="imageInfo" style="display: none;"></div>
+          
+          <div class="nav-buttons">
+            <div></div>
+            <button class="btn btn-primary" id="step1Next" disabled>
+              Próximo →
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 2: Crop -->
+      <div class="wizard-page" data-page="2">
+        <div class="step-header">
+          <div class="bar"></div>
+          <h2>Ajuste o enquadramento</h2>
+        </div>
+        
+        <div class="crop-container">
+          <div class="crop-preview">
+            <img id="cropImage" class="crop-image" style="display: none;">
+          </div>
+          
+          <div class="aspect-ratio-controls">
+            <button class="aspect-btn active" data-aspect="free">Livre</button>
+            <button class="aspect-btn" data-aspect="1">Quadrado</button>
+            <button class="aspect-btn" data-aspect="1.5">3:2</button>
+            <button class="aspect-btn" data-aspect="0.667">2:3</button>
+            <button class="aspect-btn" data-aspect="1.333">4:3</button>
+            <button class="aspect-btn" data-aspect="1.778">16:9</button>
+          </div>
+          
+          <!-- Aviso sobre qualidade -->
+          <div class="crop-warning">
+            <div class="warning-icon">⚠️</div>
+            <div class="warning-text">
+              <strong>Atenção:</strong> Cortes muito grandes podem comprometer a qualidade da impressão final. 
+              Para melhor resultado, evite cortar mais de 30% da imagem original.
+            </div>
+          </div>
+          
+          <div class="nav-buttons">
+            <button class="btn btn-secondary" id="step2Back">← Voltar</button>
+            <button class="btn btn-primary" id="step2Next">Próximo →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 3: Type Selection -->
+      <div class="wizard-page" data-page="3">
+        <div class="step-header">
+          <div class="bar"></div>
+          <h2>Escolha o tipo de acabamento</h2>
+        </div>
+        
+        <div class="type-container">
+          <div class="type-options">
+            <div class="type-option" data-type="print">
+              <h3>Apenas Impressão</h3>
+              <p>Impressão em papel fine art de alta qualidade, sem moldura. Ideal para quem já possui moldura ou deseja flexibilidade.</p>
+            </div>
+            <div class="type-option" data-type="framed">
+              <h3>Com Moldura</h3>
+              <p>Impressão com moldura personalizada. Diversos tipos de montagem disponíveis para diferentes estilos e preferências.</p>
+            </div>
+          </div>
+          
+          <!-- Artist Discount Section -->
+          <div class="artist-discount">
+            <h3>🎨 Desconto para Artistas e Fotógrafos</h3>
+            <p><strong>15% de desconto</strong> em impressões e <strong>20% de desconto</strong> em quadros completos para profissionais da arte.</p>
+            
+            <label class="checkbox-item">
+              <input type="checkbox" id="artistDiscount">
+              <span>Sou artista/fotógrafo e quero solicitar desconto</span>
+            </label>
+            
+            <div class="artist-form" id="artistForm" style="display: none; margin-top: 15px;">
+              <div class="form-group">
+                <label>Instagram ou link do portfólio *</label>
+                <input type="text" id="artistPortfolio" placeholder="@seuinstagram ou www.seuportfolio.com">
+              </div>
+              <p style="font-size: 0.85rem; color: #666; margin: 0;">
+                O desconto será aplicado após aprovação do Estudio ABC. Você será notificado por email.
+              </p>
+            </div>
+          </div>
+          
+          <div class="nav-buttons">
+            <button class="btn btn-secondary" id="step3Back">← Voltar</button>
+            <button class="btn btn-primary" id="step3Next" disabled>Próximo →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 4: Frame Type Selection -->
+      <div class="wizard-page" data-page="4">
+        <div class="step-header">
+          <div class="bar"></div>
+          <h2>Escolha o tipo de montagem</h2>
+        </div>
+        
+        <div class="frame-type-container">
+          <div class="frame-types-grid">
+            <div class="frame-type-option" data-frame-type="simples">
+              <div class="frame-type-image">Montagem Simples</div>
+              <h3>Montagem Simples</h3>
+              <p>Montagem clássica com opções de vidro e escolha de cores de moldura.</p>
+            </div>
+            
+            <div class="frame-type-option" data-frame-type="caixa">
+              <div class="frame-type-image">Montagem Tipo Caixa</div>
+              <h3>Montagem Tipo Caixa</h3>
+              <p>Moldura mais robusta com profundidade, ideal para um visual moderno. Sempre com vidro comum.</p>
+            </div>
+            
+            <div class="frame-type-option" data-frame-type="flutuante">
+              <div class="frame-type-image">Montagem Flutuante</div>
+              <h3>Montagem Flutuante</h3>
+              <p>Imagem aparenta flutuar dentro da moldura com margem interna e vidro.</p>
+            </div>
+            
+            <div class="frame-type-option" data-frame-type="baguete">
+              <div class="frame-type-image">Montagem Baguete</div>
+              <h3>Montagem Baguete</h3>
+              <p>Moldura fina e elegante, sem vidro, com contato direto com a imagem.</p>
+            </div>
+            
+            <div class="frame-type-option" data-frame-type="double-glass">
+              <div class="frame-type-image">Montagem Double Glass</div>
+              <h3>Montagem Double Glass</h3>
+              <p>Imagem suspensa entre dois vidros com margem transparente.</p>
+            </div>
+            
+            <div class="frame-type-option" data-frame-type="paspatur">
+              <div class="frame-type-image">Montagem Paspatur</div>
+              <h3>Montagem Paspatur</h3>
+              <p>Moldura with paspatur (margem) personalizável e opções de vidro.</p>
+            </div>
+            
+            <div class="frame-type-option" data-frame-type="canvas">
+              <div class="frame-type-image">Montagem Canvas</div>
+              <h3>Montagem Canvas</h3>
+              <p>Impressão em canvas esticada sobre chassi com moldura na lateral.</p>
+            </div>
+          </div>
+          
+          <div class="nav-buttons">
+            <button class="btn btn-secondary" id="step4Back">← Voltar</button>
+            <button class="btn btn-primary" id="step4Next" disabled>Próximo →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 5: Print-only Configuration -->
+      <div class="wizard-page" data-page="5-print">
+        <div class="step-header">
+          <div class="bar"></div>
+          <h2>Configure sua impressão</h2>
+        </div>
+        
+        <div class="print-container">
+          <div class="print-preview">
+            <div class="frame-preview-inner" id="printPreview">
+              <img id="printPreviewImage" alt="Preview" style="max-width: 400px; max-height: 500px; border-radius: 4px;">
+            </div>
+          </div>
+          
+          <div class="print-options">
+            <div class="option-group">
+              <h3>Tipo de papel</h3>
+              <select id="printPaperSelect" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px; font-family: inherit;">
+                <option value="">Selecione o tipo de papel</option>
+              </select>
+            </div>
+            
+            <div class="option-group">
+              <h3>Tamanho</h3>
+              <div class="slider-group">
+                <label>Largura menor da imagem (cm) - <span id="printSizeInfo">30cm × 40cm</span></label>
+                <input type="range" class="slider" id="printSizeSlider" min="15" max="100" value="30">
+                <div class="slider-value" id="printSizeValue">30 cm</div>
+              </div>
+            </div>
+            
+            <div class="option-group">
+              <h3>Margem branca</h3>
+              <div class="slider-group">
+                <label>Margem (cm)</label>
+                <input type="range" class="slider" id="printMarginSlider" min="0" max="5" value="1" step="0.1">
+                <div class="slider-value" id="printMarginValue">1.0 cm</div>
+              </div>
+            </div>
+
+            <!-- Express Service -->
+            <div class="express-service">
+              <h3>⚡ Serviço Express</h3>
+              <label class="checkbox-item">
+                <input type="checkbox" id="expressService">
+                <span>Produção em 48h (+50% do valor) - sujeito à avaliação</span>
+              </label>
+            </div>
+          </div>
+          
+          <div class="nav-buttons">
+            <button class="btn btn-secondary" id="step5PrintBack">← Voltar</button>
+            <button class="btn btn-primary" id="step5PrintNext">Finalizar pedido →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 5: Frame Configuration - Simples -->
+      <div class="wizard-page" data-page="5-simples">
+        <div class="step-header">
+          <div class="bar"></div>
+          <h2>Configure sua montagem simples</h2>
+        </div>
+        
+        <div class="frame-container">
+          <div class="frame-preview">
+            <div class="frame-preview-inner" id="framePreviewSimples">
+              <img id="previewImageSimples" alt="Preview">
+            </div>
+          </div>
+          
+          <div class="frame-options">
+            <div class="option-group">
+              <h3>Tipo de papel</h3>
+              <select id="paperSelectSimples" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px; font-family: inherit;">
+                <option value="">Selecione o tipo de papel</option>
+              </select>
+            </div>
+            
+            <div class="option-group">
+              <h3>Tamanho</h3>
+              <div class="slider-group">
+                <label>Largura menor (cm) - <span id="sizeInfoSimples">30cm × 40cm</span></label>
+                <input type="range" class="slider" id="sizeSliderSimples" min="15" max="100" value="30">
+                <div class="slider-value" id="sizeValueSimples">30 cm</div>
+              </div>
+            </div>
+            
+            <div class="option-group">
+              <h3>Opções de vidro</h3>
+              <div class="glass-options">
+                <label class="glass-option">
+                  <input type="checkbox" id="noGlassSimples" checked>
+                  <span>Sem vidro</span>
+                </label>
+                <label class="glass-option">
+                  <input type="checkbox" id="glassSimples">
+                  <span>Vidro comum</span>
+                </label>
+                <label class="glass-option">
+                  <input type="checkbox" id="antiReflexSimples">
+                  <span>Vidro antirreflexo</span>
+                </label>
+              </div>
+            </div>
+            
+            <div class="option-group">
+              <h3>Cor da moldura</h3>
+              <div class="color-options">
+                <button class="color-btn black active" data-color="black" title="Preta"></button>
+                <button class="color-btn white" data-color="white" title="Branca"></button>
+                <button class="color-btn wood" data-color="wood" title="Madeira"></button>
+              </div>
+            </div>
+
+            <!-- Express Service -->
+            <div class="express-service">
+              <h3>⚡ Serviço Express</h3>
+              <label class="checkbox-item">
+                <input type="checkbox" id="expressServiceSimples">
+                <span>Produção em 48h (+50% do valor) - sujeito à avaliação</span>
+              </label>
+            </div>
+          </div>
+        </div>
+        
+        <div class="nav-buttons">
+          <button class="btn btn-secondary" id="step5SimplesBack">← Voltar</button>
+          <button class="btn btn-primary" id="step5SimplesNext">Finalizar pedido →</button>
+        </div>
+      </div>
+
+      <!-- STEP 5: Frame Configuration - Caixa -->
+      <div class="wizard-page" data-page="5-caixa">
+        <div class="step-header">
+          <div class="bar"></div>
+          <h2>Configure sua montagem tipo caixa</h2>
+        </div>
+        
+        <div class="frame-container">
+          <div class="frame-preview">
+            <div class="frame-preview-inner" id="framePreviewCaixa">
+              <img id="previewImageCaixa" alt="Preview">
+            </div>
+          </div>
+          
+          <div class="frame-options">
+            <div class="option-group">
+              <h3>Tipo de papel</h3>
+              <select id="paperSelectCaixa" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px; font-family: inherit;">
+                <option value="">Selecione o tipo de papel</option>
+              </select>
+            </div>
+            
+            <div class="option-group">
+              <h3>Tamanho</h3>
+              <div class="slider-group">
+                <label>Largura menor (cm) - <span id="sizeInfoCaixa">30cm × 40cm</span></label>
+                <input type="range" class="slider" id="sizeSliderCaixa" min="15" max="100" value="30">
+                <div class="slider-value" id="sizeValueCaixa">30 cm</div>
+              </div>
+            </div>
+            
+            <div class="option-group">
+              <h3>Cor da moldura</h3>
+              <div class="color-options">
+                <button class="color-btn black active" data-color="black" title="Preta"></button>
+                <button class="color-btn white" data-color="white" title="Branca"></button>
+                <button class="color-btn wood" data-color="wood" title="Madeira"></button>
+              </div>
+            </div>
+
+            <div class="option-group" style="background: #e8f5e8; border: 1px solid #28a745;">
+              <h3 style="color: #28a745;">✓ Vidro Comum Incluído</h3>
+              <p style="margin: 0; color: #666; font-size: 0.9rem;">
+                A montagem tipo caixa sempre inclui vidro comum para proteção da imagem.
+              </p>
+            </div>
+
+            <!-- Express Service -->
+            <div class="express-service">
+              <h3>⚡ Serviço Express</h3>
+              <label class="checkbox-item">
+                <input type="checkbox" id="expressServiceCaixa">
+                <span>Produção em 48h (+50% do valor) - sujeito à avaliação</span>
+              </label>
+            </div>
+          </div>
+        </div>
+        
+        <div class="nav-buttons">
+          <button class="btn btn-secondary" id="step5CaixaBack">← Voltar</button>
+          <button class="btn btn-primary" id="step5CaixaNext">Finalizar pedido →</button>
+        </div>
+      </div>
+
+      <!-- STEP 5: Frame Configuration - Flutuante -->
+      <div class="wizard-page" data-page="5-flutuante">
+        <div class="step-header">
+          <div class="bar"></div>
+          <h2>Configure sua montagem flutuante</h2>
+        </div>
+        
+        <div class="frame-container">
+          <div class="frame-preview">
+            <div class="frame-preview-inner" id="framePreviewFlutuante">
+              <img id="previewImageFlutuante" alt="Preview">
+            </div>
+          </div>
+          
+          <div class="frame-options">
+            <div class="option-group">
+              <h3>Tipo de papel</h3>
+              <select id="paperSelectFlutuante" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px; font-family: inherit;">
+                <option value="">Selecione o tipo de papel</option>
+              </select>
+            </div>
+            
+            <div class="option-group">
+              <h3>Tamanho</h3>
+              <div class="slider-group">
+                <label>Largura menor (cm) - <span id="sizeInfoFlutuante">30cm × 40cm</span></label>
+                <input type="range" class="slider" id="sizeSliderFlutuante" min="15" max="100" value="30">
+                <div class="slider-value" id="sizeValueFlutuante">30 cm</div>
+              </div>
+            </div>
+            
+            <div class="option-group">
+              <h3>Margem interna</h3>
+              <div class="slider-group">
+                <label>Margem (cm)</label>
+                <input type="range" class="slider" id="innerMarginSliderFlutuante" min="1" max="5" value="3" step="0.1">
+                <div class="slider-value" id="innerMarginValueFlutuante">3.0 cm</div>
+              </div>
+            </div>
+            
+            <div class="option-group">
+              <h3>Cor da margem</h3>
+              <div class="radio-group">
+                <label class="radio-item">
+                  <input type="radio" name="marginColor" value="white" checked>
+                  <span>Branca</span>
+                </label>
+                <label class="radio-item">
+                  <input type="radio" name="marginColor" value="black">
+                  <span>Preta</span>
+                </label>
+              </div>
+            </div>
+            
+            <div class="option-group">
+              <h3>Cor da moldura</h3>
+              <div class="color-options">
+                <button class="color-btn black active" data-color="black" title="Preta"></button>
+                <button class="color-btn white" data-color="white" title="Branca"></button>
+                <button class="color-btn wood" data-color="wood" title="Madeira"></button>
+              </div>
+            </div>
+
+            <div class="option-group" style="background: #e8f5e8; border: 1px solid #28a745;">
+              <h3 style="color: #28a745;">✓ Vidro Comum Incluído</h3>
+              <p style="margin: 0; color: #666; font-size: 0.9rem;">
+                A montagem flutuante sempre inclui vidro comum para proteção da imagem.
+              </p>
+            </div>
+
+            <!-- Express Service -->
+            <div class="express-service">
+              <h3>⚡ Serviço Express</h3>
+              <label class="checkbox-item">
+                <input type="checkbox" id="expressServiceFlutuante">
+                <span>Produção em 48h (+50% do valor) - sujeito à avaliação</span>
+              </label>
+            </div>
+          </div>
+        </div>
+        
+        <div class="nav-buttons">
+          <button class="btn btn-secondary" id="step5FlutuanteBack">← Voltar</button>
+          <button class="btn btn-primary" id="step5FlutuanteNext">Finalizar pedido →</button>
+        </div>
+      </div>
+
+      <!-- STEP 5: Frame Configuration - Double Glass -->
+      <div class="wizard-page" data-page="5-double-glass">
+        <div class="step-header">
+          <div class="bar"></div>
+          <h2>Configure sua montagem double glass</h2>
+        </div>
+        
+        <div class="frame-container">
+          <div class="frame-preview">
+            <div class="frame-preview-inner" id="framePreviewDoubleGlass">
+              <img id="previewImageDoubleGlass" alt="Preview">
+            </div>
+          </div>
+          
+          <div class="frame-options">
+            <div class="option-group">
+              <h3>Tipo de papel</h3>
+              <select id="paperSelectDoubleGlass" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px; font-family: inherit;">
+                <option value="">Selecione o tipo de papel</option>
+              </select>
+            </div>
+            
+            <div class="option-group">
+              <h3>Tamanho</h3>
+              <div class="slider-group">
+                <label>Largura menor (cm) - <span id="sizeInfoDoubleGlass">30cm × 40cm</span></label>
+                <input type="range" class="slider" id="sizeSliderDoubleGlass" min="15" max="100" value="30">
+                <div class="slider-value" id="sizeValueDoubleGlass">30 cm</div>
+              </div>
+            </div>
+            
+            <div class="option-group">
+              <h3>Margem transparente</h3>
+              <div class="slider-group">
+                <label>Margem (cm)</label>
+                <input type="range" class="slider" id="glassMarginSliderDoubleGlass" min="1" max="5" value="3" step="0.1">
+                <div class="slider-value" id="glassMarginValueDoubleGlass">3.0 cm</div>
+              </div>
+            </div>
+            
+            <div class="option-group">
+              <h3>Cor da moldura</h3>
+              <div class="color-options">
+                <button class="color-btn black active" data-color="black" title="Preta"></button>
+                <button class="color-btn white" data-color="white" title="Branca"></button>
+                <button class="color-btn wood" data-color="wood" title="Madeira"></button>
+              </div>
+            </div>
+
+            <div class="option-group" style="background: #e8f5e8; border: 1px solid #28a745;">
+              <h3 style="color: #28a745;">✓ Duplo Vidro Incluído</h3>
+              <p style="margin: 0; color: #666; font-size: 0.9rem;">
+                A montagem double glass sempre inclui duplo vidro para suspender a imagem.
+              </p>
+            </div>
+
+            <!-- Express Service -->
+            <div class="express-service">
+              <h3>⚡ Serviço Express</h3>
+              <label class="checkbox-item">
+                <input type="checkbox" id="expressServiceDoubleGlass">
+                <span>Produção em 48h (+50% do valor) - sujeito à avaliação</span>
+              </label>
+            </div>
+          </div>
+        </div>
+        
+        <div class="nav-buttons">
+          <button class="btn btn-secondary" id="step5DoubleGlassBack">← Voltar</button>
+          <button class="btn btn-primary" id="step5DoubleGlassNext">Finalizar pedido →</button>
+        </div>
+      </div>
+
+      <!-- STEP 5: Frame Configuration - Baguete -->
+      <div class="wizard-page" data-page="5-baguete">
+        <div class="step-header">
+          <div class="bar"></div>
+          <h2>Configure sua montagem baguete</h2>
+        </div>
+        
+        <div class="frame-container">
+          <div class="frame-preview">
+            <div class="frame-preview-inner" id="framePreviewBaguete">
+              <img id="previewImageBaguete" alt="Preview">
+            </div>
+          </div>
+          
+          <div class="frame-options">
+            <div class="option-group">
+              <h3>Tipo de papel</h3>
+              <select id="paperSelectBaguete" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px; font-family: inherit;">
+                <option value="">Selecione o tipo de papel</option>
+              </select>
+            </div>
+            
+            <div class="option-group">
+              <h3>Tamanho</h3>
+              <div class="slider-group">
+                <label>Largura menor (cm) - <span id="sizeInfoBaguete">30cm × 40cm</span></label>
+                <input type="range" class="slider" id="sizeSliderBaguete" min="15" max="100" value="30">
+                <div class="slider-value" id="sizeValueBaguete">30 cm</div>
+              </div>
+            </div>
+            
+            <div class="option-group">
+              <h3>Cor da moldura</h3>
+              <div class="color-options">
+                <button class="color-btn black active" data-color="black" title="Preta"></button>
+                <button class="color-btn white" data-color="white" title="Branca"></button>
+                <button class="color-btn wood" data-color="wood" title="Madeira"></button>
+              </div>
+            </div>
+
+            <div class="option-group" style="background: #e8f5e8; border: 1px solid #28a745;">
+              <h3 style="color: #28a745;">✓ Vidro Comum Incluído</h3>
+              <p style="margin: 0; color: #666; font-size: 0.9rem;">
+                A montagem baguete sempre inclui vidro comum para proteção da imagem.
+              </p>
+            </div>
+
+            <!-- Express Service -->
+            <div class="express-service">
+              <h3>⚡ Serviço Express</h3>
+              <label class="checkbox-item">
+                <input type="checkbox" id="expressServiceBaguete">
+                <span>Produção em 48h (+50% do valor) - sujeito à avaliação</span>
+              </label>
+            </div>
+          </div>
+        </div>
+        
+        <div class="nav-buttons">
+          <button class="btn btn-secondary" id="step5BagueteBack">← Voltar</button>
+          <button class="btn btn-primary" id="step5BagueteNext">Finalizar pedido →</button>
+        </div>
+      </div>
+
+      <!-- STEP 5: Frame Configuration - Paspatur -->
+      <div class="wizard-page" data-page="5-paspatur">
+        <div class="step-header">
+          <div class="bar"></div>
+          <h2>Configure sua montagem paspatur</h2>
+        </div>
+        
+        <div class="frame-container">
+          <div class="frame-preview">
+            <div class="frame-preview-inner" id="framePreviewPaspatur">
+              <img id="previewImagePaspatur" alt="Preview">
+            </div>
+          </div>
+          
+          <div class="frame-options">
+            <div class="option-group">
+              <h3>Tipo de papel</h3>
+              <select id="paperSelectPaspatur" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px; font-family: inherit;">
+                <option value="">Selecione o tipo de papel</option>
+              </select>
+            </div>
+            
+            <div class="option-group">
+              <h3>Tamanho</h3>
+              <div class="slider-group">
+                <label>Largura menor (cm) - <span id="sizeInfoPaspatur">30cm × 40cm</span></label>
+                <input type="range" class="slider" id="sizeSliderPaspatur" min="15" max="100" value="30">
+                <div class="slider-value" id="sizeValuePaspatur">30 cm</div>
+              </div>
+            </div>
+            
+            <div class="option-group">
+              <h3>Paspatur (margem)</h3>
+              <div class="slider-group">
+                <label>Largura do paspatur (cm)</label>
+                <input type="range" class="slider" id="pasparturSliderPaspatur" min="1" max="20" value="3" step="0.1">
+                <div class="slider-value" id="pasparturValuePaspatur">3.0 cm</div>
+              </div>
+            </div>
+            
+            <div class="option-group">
+              <h3>Cor do paspatur</h3>
+              <div class="paspatur-colors">
+                <button class="paspatur-color-btn white active" data-color="white" title="Branco" style="background: #ffffff; border: 2px solid #ddd;"></button>
+                <button class="paspatur-color-btn black" data-color="black" title="Preto" style="background: #000000;"></button>
+                <button class="paspatur-color-btn yellow" data-color="yellow" title="Amarelo" style="background: #ffd700;"></button>
+                <button class="paspatur-color-btn red" data-color="red" title="Vermelho" style="background: #dc3545;"></button>
+                <button class="paspatur-color-btn blue" data-color="blue" title="Azul" style="background: #007bff;"></button>
+                <button class="paspatur-color-btn green" data-color="green" title="Verde" style="background: #28a745;"></button>
+              </div>
+            </div>
+            
+            <div class="option-group">
+              <h3>Opções de vidro</h3>
+              <div class="glass-options">
+                <label class="glass-option">
+                  <input type="checkbox" id="glassPaspatur" checked>
+                  <span>Vidro comum</span>
+                </label>
+                <label class="glass-option">
+                  <input type="checkbox" id="antiReflexPaspatur">
+                  <span>Vidro antirreflexo</span>
+                </label>
+              </div>
+            </div>
+            
+            <div class="option-group">
+              <h3>Cor da moldura</h3>
+              <div class="color-options">
+                <button class="color-btn black active" data-color="black" title="Preta"></button>
+                <button class="color-btn white" data-color="white" title="Branca"></button>
+                <button class="color-btn wood" data-color="wood" title="Madeira"></button>
+              </div>
+            </div>
+
+            <!-- Express Service -->
+            <div class="express-service">
+              <h3>⚡ Serviço Express</h3>
+              <label class="checkbox-item">
+                <input type="checkbox" id="expressServicePaspatur">
+                <span>Produção em 48h (+50% do valor) - sujeito à avaliação</span>
+              </label>
+            </div>
+          </div>
+        </div>
+        
+        <div class="nav-buttons">
+          <button class="btn btn-secondary" id="step5PasparturBack">← Voltar</button>
+          <button class="btn btn-primary" id="step5PasparturNext">Finalizar pedido →</button>
+        </div>
+      </div>
+
+      <!-- STEP 5: Frame Configuration - Canvas -->
+      <div class="wizard-page" data-page="5-canvas">
+        <div class="step-header">
+          <div class="bar"></div>
+          <h2>Configure sua montagem canvas</h2>
+        </div>
+        
+        <div class="frame-container">
+          <div class="frame-preview">
+            <div class="frame-preview-inner" id="framePreviewCanvas">
+              <img id="previewImageCanvas" alt="Preview">
+            </div>
+          </div>
+          
+          <div class="frame-options">
+            <div class="option-group">
+              <h3>Tipo de papel</h3>
+              <select id="paperSelectCanvas" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px; font-family: inherit;">
+                <option value="canson-procanvas">Canson Infinity PhotoArt ProCanvas 395gsm</option>
+              </select>
+              <p style="margin: 8px 0 0 0; color: #666; font-size: 0.85rem;">
+                Papel específico para impressão em canvas.
+              </p>
+            </div>
+            
+            <div class="option-group">
+              <h3>Tamanho</h3>
+              <div class="slider-group">
+                <label>Largura menor (cm) - <span id="sizeInfoCanvas">30cm × 40cm</span></label>
+                <input type="range" class="slider" id="sizeSliderCanvas" min="15" max="100" value="30">
+                <div class="slider-value" id="sizeValueCanvas">30 cm</div>
+              </div>
+            </div>
+            
+            <div class="option-group">
+              <h3>Cor da moldura</h3>
+              <div class="color-options">
+                <button class="color-btn black active" data-color="black" title="Preta"></button>
+                <button class="color-btn white" data-color="white" title="Branca"></button>
+                <button class="color-btn wood" data-color="wood" title="Madeira"></button>
+              </div>
+            </div>
+
+            <div class="option-group" style="background: #e8f5e8; border: 1px solid #28a745;">
+              <h3 style="color: #28a745;">✓ Incluso Verniz Especial UV</h3>
+              <p style="margin: 0; color: #666; font-size: 0.9rem;">
+                Aplicação de verniz especial para proteção contra raios UV, garantindo durabilidade e qualidade das cores.
+              </p>
+            </div>
+
+            <!-- Express Service -->
+            <div class="express-service">
+              <h3>⚡ Serviço Express</h3>
+              <label class="checkbox-item">
+                <input type="checkbox" id="expressServiceCanvas">
+                <span>Produção em 48h (+50% do valor) - sujeito à avaliação</span>
+              </label>
+            </div>
+          </div>
+        </div>
+        
+        <div class="nav-buttons">
+          <button class="btn btn-secondary" id="step5CanvasBack">← Voltar</button>
+          <button class="btn btn-primary" id="step5CanvasNext">Finalizar pedido →</button>
+        </div>
+      </div>
+
+      <!-- STEP 6: Checkout -->
+      <div class="wizard-page" data-page="6">
+        <div class="step-header">
+          <div class="bar"></div>
+          <h2>Finalizar pedido</h2>
+        </div>
+        
+        <div class="review-container">
+          <div class="review-preview">
+            <div id="finalPreview"></div>
+          </div>
+          
+          <div class="review-details" id="reviewDetails"></div>
+
+          <!-- Shipping Section -->
+          <div class="shipping-section">
+            <h3>🚚 Frete</h3>
+            <div class="cep-input">
+              <input type="text" id="cepInput" placeholder="Digite seu CEP" maxlength="9">
+              <button id="calculateShipping">Calcular</button>
+            </div>
+            <div class="shipping-options" id="shippingOptions" style="display: none;"></div>
+          </div>
+
+          <!-- Customer Information -->
+          <div class="option-group">
+            <h3>Dados pessoais</h3>
+            
+            <div class="form-group">
+              <label>Nome completo *</label>
+              <input type="text" id="customerName" required>
+            </div>
+            
+            <div class="form-group">
+              <label>E-mail *</label>
+              <input type="email" id="customerEmail" required>
+            </div>
+            
+            <div class="form-group">
+              <label>Celular/WhatsApp *</label>
+              <input type="tel" id="customerPhone" required placeholder="(11) 99999-9999">
+            </div>
+
+            <div class="form-group">
+              <label>Endereço completo *</label>
+              <textarea id="customerAddress" required placeholder="Rua, número, bairro, cidade, estado"></textarea>
+            </div>
+          </div>
+
+          <!-- Payment Section -->
+          <div class="payment-section">
+            <h3>💳 Pagamento</h3>
+            <p>Você será redirecionado para o Mercado Pago para finalizar o pagamento de forma segura.</p>
+            <p><strong>Formas disponíveis:</strong> PIX (instantâneo), Cartão de Crédito, Cartão de Débito, Boleto</p>
+          </div>
+          
+          <div class="nav-buttons">
+            <button class="btn btn-secondary" id="step6Back">← Voltar</button>
+            <button class="btn btn-success" id="step6Next" disabled>Pagar e Finalizar 💳</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 7: Success -->
+      <div class="wizard-page" data-page="7">
+        <div class="success-container">
+          <div class="success-icon">✓</div>
+          <h2>Pedido realizado com sucesso!</h2>
+          <p>Seu pedido foi confirmado e o pagamento processado com sucesso!</p>
+          <p><strong>Tempo de produção:</strong> <span id="productionTime"></span></p>
+          <p>Você receberá atualizações por email e WhatsApp sobre o andamento da produção.</p>
+          
+          <div class="nav-buttons" style="justify-content: center; margin-top: 30px;">
+            <button class="btn btn-primary" onclick="location.reload()">
+              Fazer nova simulação
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Seção Fale Conosco -->
+  <section class="contato-rodape" aria-label="Fale conosco">
+    <h2>Fale conosco</h2>
+    <div class="contato-bloco">
+      <div class="contato-info-col">
+        <strong>Endereço do Estúdio</strong>
+        <div class="address-text">
+          Rua das Laranjeiras, 923 — Bairro Campestre<br />
+          Santo André — SP
+        </div>
+        <iframe
+          class="contato-mapa-iframe"
+          src="https://www.google.com/maps?q=Rua+das+Laranjeiras,+923,+Bairro+Campestre,+Santo+André,+SP&output=embed"
+          allowfullscreen=""
+          loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade"
+          title="Mapa do Estudio ABC"
+        ></iframe>
+        <div class="contato-links">
+          <a class="contato-btn" href="https://wa.me/5511965698339?text=Olá,%20acabei%20de%20visitar%20o%20site%20do%20Estudio%20ABC%20e%20gostaria%20de%20falar%20com%20vocês." target="_blank" rel="noopener" aria-label="WhatsApp">
+            WhatsApp
+          </a>
+          <a class="contato-btn" href="https://instagram.com/fineart.estudioabc" target="_blank" rel="noopener" aria-label="Instagram">
+            Instagram
+          </a>
+        </div>
+      </div>
+      <div class="contato-form-col">
+        <form id="form-contato" autocomplete="off" onsubmit="enviarFormularioContato(event)">
+          <label for="form-nome">Nome *</label>
+          <input type="text" id="form-nome" name="nome" placeholder="Seu nome completo" required />
+          <label for="form-telefone">Telefone</label>
+          <input type="tel" id="form-telefone" name="telefone" placeholder="(XX) XXXXX-XXXX" />
+          <label for="form-mensagem">Mensagem *</label>
+          <textarea id="form-mensagem" name="mensagem" placeholder="Descreva seu projeto, dúvidas ou orçamento" required></textarea>
+          <button type="submit">Enviar mensagem</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer Copyright -->
+  <footer class="footer-copyright">
+    &copy; 2025 estudioabc. Todos os direitos reservados.
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.js"></script>
+  <script>
+    // Pricing Configuration
+    const PRICING = {
+      papers: {
+        'canson-procanvas': 700.00,
+        'canson-platine': 1017.63,
+        'canson-rag': 895.89,
+        'hahnemuhle-hemp': 1050.00,
+        'hahnemuhle-matt': 741.00,
+        'hahnemuhle-turner': 1200.00
+      },
+      frames: {
+        'simples': 86.41,
+        'caixa': 103.69,
+        'flutuante': 103.69,
+        'baguete': 103.69,
+        'double-glass': 103.69,
+        'paspatur': 103.69,
+        'canvas': 150.00
+      },
+      glass: {
+        'common': 271.44,
+        'antireflex': 799.24
+      },
+      materials: {
+        'foamboard': 276.56,
+        'paspatur': 150.00,
+        'verniz': 200.00
+      },
+      packaging: {
+        'small': 30.00,
+        'large': 180.00
+      },
+      discounts: {
+        'artist_print': 0.15,
+        'artist_frame': 0.20
+      },
+      express: 0.50
+    };
+
+    // Paper options
+    const paperOptions = [
+      { name: 'Canson Infinity PhotoArt ProCanvas 395gsm', value: 'canson-procanvas', maxSize: 100 },
+      { name: 'Canson Infinity Platine Fibre Rag 310gsm', value: 'canson-platine', maxSize: 110 },
+      { name: 'Canson Infinity Rag Photographique 310gsm', value: 'canson-rag', maxSize: 110 },
+      { name: 'Hahnemuhle Hemp 270gsm', value: 'hahnemuhle-hemp', maxSize: 110 },
+      { name: 'Hahnemuhle Matt Fibre 200gsm', value: 'hahnemuhle-matt', maxSize: 110 },
+      { name: 'Hahnemuhle William Turner 310gsm', value: 'hahnemuhle-turner', maxSize: 110 }
+    ];
+
+    // Application State
+    const state = {
+      currentStep: 1,
+      image: null,
+      croppedImage: null,
+      originalImage: null,
+      selectedType: null,
+      selectedFrameType: null,
+      config: {
+        size: 30,
+        paper: null,
+        frameColor: 'black',
+        aspectRatio: 'free', // Sempre começar livre
+        margin: 1,
+        glassType: 'none',
+        innerMargin: 3,
+        marginColor: 'white',
+        glassMargin: 3,
+        paspatur: 3,
+        pasparturColor: 'white'
+      },
+      cropper: null,
+      pricing: {
+        paper: 0,
+        frame: 0,
+        glass: 0,
+        materials: 0,
+        packaging: 0,
+        subtotal: 0,
+        discount: 0,
+        express: 0,
+        shipping: 0,
+        total: 0
+      },
+      artistDiscount: false,
+      expressService: false,
+      shipping: null,
+      customer: {}
+    };
+
+    // Initialize application
+    document.addEventListener('DOMContentLoaded', function() {
+      initializeUpload();
+      initializeNavigation();
+      initializeTypeSelection();
+      initializeFrameTypeSelection();
+      initializeFrameConfigurations();
+      initializeShipping();
+      showPriceDisplay();
+    });
+
+    // Price calculation
+    function calculatePrice() {
+      // Só calcular se estiver na aba "Personalizar" (step 5) ou posterior
+      if (state.currentStep < 5) {
+        state.pricing = {
+          paper: 0, frame: 0, glass: 0, materials: 0, packaging: 0,
+          subtotal: 0, discount: 0, express: 0, shipping: 0, total: 0
+        };
+        updatePriceDisplay();
+        return;
+      }
+
+      if (!state.image || !state.croppedImage || !state.config.paper || 
+          (state.selectedType === 'framed' && !state.selectedFrameType)) {
+        state.pricing = {
+          paper: 0, frame: 0, glass: 0, materials: 0, packaging: 0,
+          subtotal: 0, discount: 0, express: 0, shipping: 0, total: 0
+        };
+        updatePriceDisplay();
+        return;
+      }
+
+      const area = calculateArea();
+      const perimeter = calculatePerimeter();
+      
+      // Paper cost (impressão)
+      state.pricing.paper = 0;
+      if (state.config.paper && PRICING.papers[state.config.paper]) {
+        let printArea = area;
+        
+        // Canvas: adicionar margem de 5cm no cálculo da impressão
+        if (state.selectedFrameType === 'canvas') {
+          printArea = calculateCanvasArea();
+        }
+        
+        state.pricing.paper = printArea * PRICING.papers[state.config.paper];
+      }
+      
+      // Frame cost (moldura + todos os materiais)
+      state.pricing.frame = 0;
+      if (state.selectedType === 'framed' && state.selectedFrameType) {
+        let framePerimeter = perimeter;
+        let frameArea = area;
+        
+        // Calcular perímetro específico por tipo
+        if (state.selectedFrameType === 'flutuante') {
+          framePerimeter = calculateFloatingPerimeter();
+          frameArea = calculateFloatingArea();
+        } else if (state.selectedFrameType === 'double-glass') {
+          framePerimeter = calculateDoubleGlassPerimeter();
+          frameArea = calculateDoubleGlassArea();
+        } else if (state.selectedFrameType === 'canvas') {
+          framePerimeter = calculateCanvasPerimeter();
+          frameArea = calculateCanvasArea();
+        } else if (state.selectedFrameType === 'paspatur') {
+          frameArea = calculatePasparturArea();
+        }
+        
+        // Custo base da moldura
+        state.pricing.frame = framePerimeter * PRICING.frames[state.selectedFrameType];
+        
+        // Adicionar vidro ao custo da moldura
+        if (['caixa', 'flutuante', 'baguete'].includes(state.selectedFrameType)) {
+          state.pricing.frame += frameArea * PRICING.glass.common;
+        } else if (state.selectedFrameType === 'double-glass') {
+          state.pricing.frame += frameArea * PRICING.glass.common * 2; // 2 vidros
+        } else if (state.selectedFrameType === 'simples' || state.selectedFrameType === 'paspatur') {
+          if (state.config.glassType === 'common') {
+            state.pricing.frame += area * PRICING.glass.common;
+          } else if (state.config.glassType === 'antireflex') {
+            state.pricing.frame += area * PRICING.glass.antireflex;
+          }
+        }
+        
+        // Adicionar materiais ao custo da moldura
+        if (!['canvas', 'double-glass'].includes(state.selectedFrameType)) {
+          state.pricing.frame += area * PRICING.materials.foamboard;
+        }
+        
+        if (state.selectedFrameType === 'paspatur') {
+          state.pricing.frame += frameArea * PRICING.materials.paspatur;
+        }
+        
+        if (state.selectedFrameType === 'canvas') {
+          state.pricing.frame += frameArea * PRICING.materials.verniz;
+        }
+      }
+      
+      // Zerar custos individuais (agora estão incluídos na moldura)
+      state.pricing.glass = 0;
+      state.pricing.materials = 0;
+      
+      // Packaging (só calcular, não exibir na calculadora)
+      const maxSide = Math.max(...getDimensions());
+      
+      // Lógica de embalagem
+      let needsWoodenPackaging = false;
+      if (state.selectedType === 'framed') {
+        // Canvas e sem vidro = embalagem simples
+        if (state.selectedFrameType === 'canvas' || 
+           (state.selectedFrameType === 'simples' && state.config.glassType === 'none')) {
+          needsWoodenPackaging = false;
+        } else {
+          // Com vidro = embalagem de madeira se > 60cm
+          needsWoodenPackaging = maxSide > 60;
+        }
+      }
+      
+      state.pricing.packaging = needsWoodenPackaging ? PRICING.packaging.large : PRICING.packaging.small;
+      
+      // Subtotal (só impressão + moldura)
+      state.pricing.subtotal = state.pricing.paper + state.pricing.frame;
+      
+      // Artist discount
+      state.pricing.discount = 0;
+      if (state.artistDiscount) {
+        const discountRate = state.selectedType === 'print' ? 
+                            PRICING.discounts.artist_print : 
+                            PRICING.discounts.artist_frame;
+        state.pricing.discount = state.pricing.subtotal * discountRate;
+      }
+      
+      // Express service
+      state.pricing.express = 0;
+      if (state.expressService) {
+        state.pricing.express = (state.pricing.subtotal - state.pricing.discount) * PRICING.express;
+      }
+      
+      // Shipping
+      state.pricing.shipping = state.shipping ? state.shipping.price : 0;
+      
+      // Total
+      state.pricing.total = state.pricing.subtotal - state.pricing.discount + 
+                           state.pricing.express + state.pricing.shipping;
+      
+      updatePriceDisplay();
+    }
+
+    function calculateArea() {
+      const [width, height] = getDimensions();
+      return (width * height) / 10000;
+    }
+
+    function calculatePerimeter() {
+      const [width, height] = getDimensions();
+      return ((width + height) * 2) / 100;
+    }
+
+    function calculatePasparturArea() {
+      const [width, height] = getDimensions();
+      const pasparturSize = state.config.paspatur;
+      const totalWidth = width + (pasparturSize * 2);
+      const totalHeight = height + (pasparturSize * 2);
+      return (totalWidth * totalHeight) / 10000;
+    }
+
+    function calculateFloatingArea() {
+      const [width, height] = getDimensions();
+      const marginSize = state.config.innerMargin;
+      const totalWidth = width + (marginSize * 2);
+      const totalHeight = height + (marginSize * 2);
+      return (totalWidth * totalHeight) / 10000;
+    }
+
+    function calculateFloatingPerimeter() {
+      const [width, height] = getDimensions();
+      const marginSize = state.config.innerMargin;
+      const totalWidth = width + (marginSize * 2);
+      const totalHeight = height + (marginSize * 2);
+      return ((totalWidth + totalHeight) * 2) / 100;
+    }
+
+    function calculateDoubleGlassArea() {
+      const [width, height] = getDimensions();
+      const marginSize = state.config.glassMargin;
+      const totalWidth = width + (marginSize * 2);
+      const totalHeight = height + (marginSize * 2);
+      return (totalWidth * totalHeight) / 10000; // Convert cm² to m²
+    }
+
+    function calculateCanvasPerimeter() {
+      const [width, height] = getDimensions();
+      // Canvas: margem de 5cm obrigatória
+      const marginSize = 5;
+      const totalWidth = width + (marginSize * 2);
+      const totalHeight = height + (marginSize * 2);
+      return ((totalWidth + totalHeight) * 2) / 100;
+    }
+
+    function calculateCanvasArea() {
+      const [width, height] = getDimensions();
+      // Canvas: margem de 5cm obrigatória para verniz
+      const marginSize = 5;
+      const totalWidth = width + (marginSize * 2);
+      const totalHeight = height + (marginSize * 2);
+      return (totalWidth * totalHeight) / 10000;
+    }
+
+    function getDimensions() {
+      if (!state.image) return [state.config.size, state.config.size];
+      
+      const aspectRatio = state.image.naturalWidth / state.image.naturalHeight;
+      const minSide = state.config.size;
+      
+      let width, height;
+      if (aspectRatio > 1) {
+        width = Math.round(minSide * aspectRatio);
+        height = minSide;
+      } else {
+        width = minSide;
+        height = Math.round(minSide / aspectRatio);
+      }
+      
+      if (state.selectedType === 'print') {
+        const margin = state.config.margin * 2;
+        width += margin;
+        height += margin;
+      }
+      
+      return [width, height];
+    }
+
+    function calculateDoubleGlassPerimeter() {
+      const [width, height] = getDimensions();
+      const marginSize = state.config.glassMargin;
+      const totalWidth = width + (marginSize * 2);
+      const totalHeight = height + (marginSize * 2);
+      return ((totalWidth + totalHeight) * 2) / 100; // Convert cm to m
+    }
+
+    function showPriceDisplay() {
+      document.getElementById('priceDisplay').classList.remove('hidden');
+    }
+
+    function updatePriceDisplay() {
+      const breakdown = document.getElementById('priceBreakdown');
+      if (!breakdown) return;
+      
+      let html = '';
+      
+      // Se está antes da aba personalizar, mostrar mensagem
+      if (state.currentStep < 5) {
+        breakdown.innerHTML = '<div class="price-line"><span>Configure seu produto</span><span>-</span></div>';
+        return;
+      }
+      
+      // Só mostrar se há papel e tipo selecionados
+      if (state.pricing.paper > 0) {
+        html += `<div class="price-line"><span>Impressão:</span><span>R$ ${state.pricing.paper.toFixed(2)}</span></div>`;
+      }
+      
+      if (state.pricing.frame > 0) {
+        html += `<div class="price-line"><span>Moldura:</span><span>R$ ${state.pricing.frame.toFixed(2)}</span></div>`;
+      }
+      
+      // Não mostrar vidro, materiais e embalagem na calculadora
+      
+      if (state.pricing.discount > 0) {
+        html += `<div class="price-line discount"><span>Desconto artista:</span><span>-R$ ${state.pricing.discount.toFixed(2)}</span></div>`;
+      }
+      
+      if (state.pricing.express > 0) {
+        html += `<div class="price-line express"><span>Serviço express:</span><span>+R$ ${state.pricing.express.toFixed(2)}</span></div>`;
+      }
+      
+      if (state.pricing.shipping > 0) {
+        html += `<div class="price-line"><span>Frete:</span><span>R$ ${state.pricing.shipping.toFixed(2)}</span></div>`;
+      }
+      
+      if (state.pricing.subtotal > 0) {
+        const totalWithoutPackaging = state.pricing.subtotal - state.pricing.discount + 
+                                     state.pricing.express + state.pricing.shipping;
+        html += `<div class="price-line total"><span>TOTAL:</span><span>R$ ${totalWithoutPackaging.toFixed(2)}</span></div>`;
+      }
+      
+      breakdown.innerHTML = html || '<div class="price-line"><span>Selecione papel e moldura</span><span>-</span></div>';
+    }
+
+    // Upload functionality
+    function initializeUpload() {
+      const fileInput = document.getElementById('fileInput');
+      const uploadZone = document.getElementById('uploadZone');
+      const selectFileBtn = document.getElementById('selectFileBtn');
+      
+      if (!fileInput || !uploadZone) return;
+
+      fileInput.addEventListener('change', function(e) {
+        if (e.target.files && e.target.files.length > 0) {
+          handleFile(e.target.files[0]);
+        }
+      });
+
+      if (selectFileBtn) {
+        selectFileBtn.addEventListener('click', function(e) {
+          e.stopPropagation();
+          fileInput.click();
+        });
+      }
+
+      uploadZone.addEventListener('click', function(e) {
+        if (!uploadZone.classList.contains('has-image') && e.target !== selectFileBtn) {
+          fileInput.click();
+        }
+      });
+
+      uploadZone.addEventListener('dragover', function(e) {
+        e.preventDefault();
+        uploadZone.classList.add('dragover');
+      });
+
+      uploadZone.addEventListener('dragleave', function() {
+        uploadZone.classList.remove('dragover');
+      });
+
+      uploadZone.addEventListener('drop', function(e) {
+        e.preventDefault();
+        uploadZone.classList.remove('dragover');
+        const files = e.dataTransfer.files;
+        if (files.length > 0) {
+          handleFile(files[0]);
+        }
+      });
+    }
+
+    function handleFile(file) {
+      if (!file.type.startsWith('image/')) {
+        alert('Por favor, selecione apenas arquivos de imagem.');
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          state.originalImage = e.target.result;
+          state.image = img;
+          
+          const uploadZone = document.getElementById('uploadZone');
+          const uploadContent = uploadZone.querySelector('.upload-content');
+          
+          uploadZone.classList.add('has-image');
+          uploadContent.innerHTML = `
+            <img src="${e.target.result}" class="upload-preview" alt="Preview da imagem">
+            <button type="button" class="upload-btn" id="changeImageBtn" style="margin-top: 15px;">
+              Trocar imagem
+            </button>
+          `;
+          
+          const changeImageBtn = document.getElementById('changeImageBtn');
+          if (changeImageBtn) {
+            changeImageBtn.addEventListener('click', function(e) {
+              e.stopPropagation();
+              document.getElementById('fileInput').click();
+            });
+          }
+          
+          const imageInfo = document.getElementById('imageInfo');
+          const fileSizeMB = (file.size / 1024 / 1024).toFixed(2);
+          const resolution = `${img.naturalWidth} × ${img.naturalHeight}px`;
+          const maxSize = calculateMaxRecommendedSize(img.naturalWidth, img.naturalHeight);
+          
+          imageInfo.innerHTML = `
+            <strong>Arquivo:</strong> ${file.name}<br>
+            <strong>Tamanho:</strong> ${fileSizeMB} MB<br>
+            <strong>Resolução:</strong> ${resolution}<br>
+            <strong>Tamanho máximo recomendado (150 DPI):</strong> ${maxSize.width} × ${maxSize.height} cm<br>
+            <strong>Maior lado menor recomendado:</strong> ${maxSize.minSide} cm
+          `;
+          imageInfo.style.display = 'block';
+          
+          document.getElementById('step1Next').disabled = false;
+          calculatePrice();
+        };
+        
+        img.onerror = function() {
+          alert('Erro ao carregar a imagem. Tente novamente.');
+        };
+        
+        img.src = e.target.result;
+      };
+      
+      reader.onerror = function() {
+        alert('Erro ao ler o arquivo. Tente novamente.');
+      };
+      
+      reader.readAsDataURL(file);
+    }
+
+    function calculateMaxRecommendedSize(imageWidth, imageHeight) {
+      const dpi = 150;
+      const cmPerInch = 2.54;
+      
+      const maxWidthCm = (imageWidth / dpi) * cmPerInch;
+      const maxHeightCm = (imageHeight / dpi) * cmPerInch;
+      
+      return {
+        width: Math.floor(maxWidthCm),
+        height: Math.floor(maxHeightCm),
+        minSide: Math.floor(Math.min(maxWidthCm, maxHeightCm))
+      };
+    }
+
+    // Navigation functionality
+    function initializeNavigation() {
+      document.getElementById('step1Next').addEventListener('click', () => goToStep(2));
+      document.getElementById('step2Back').addEventListener('click', () => goToStep(1));
+      document.getElementById('step2Next').addEventListener('click', () => cropAndProceed());
+      document.getElementById('step3Back').addEventListener('click', () => goToStep(2));
+      document.getElementById('step3Next').addEventListener('click', () => handleTypeSelection());
+      document.getElementById('step4Back').addEventListener('click', () => goToStep(3));
+      document.getElementById('step4Next').addEventListener('click', () => handleFrameTypeSelection());
+      
+      // Print navigation
+      document.getElementById('step5PrintBack').addEventListener('click', () => goToStep(3));
+      document.getElementById('step5PrintNext').addEventListener('click', () => goToStep(6));
+      
+      // Frame navigation
+      document.getElementById('step5SimplesBack').addEventListener('click', () => goToStep(4));
+      document.getElementById('step5SimplesNext').addEventListener('click', () => goToStep(6));
+      
+      document.getElementById('step5CaixaBack').addEventListener('click', () => goToStep(4));
+      document.getElementById('step5CaixaNext').addEventListener('click', () => goToStep(6));
+      
+      document.getElementById('step5FlutuanteBack').addEventListener('click', () => goToStep(4));
+      document.getElementById('step5FlutuanteNext').addEventListener('click', () => goToStep(6));
+      
+      document.getElementById('step5BagueteBack').addEventListener('click', () => goToStep(4));
+      document.getElementById('step5BagueteNext').addEventListener('click', () => goToStep(6));
+
+      // ✅ NOVO: Adicionar navegação para Paspatur
+      document.getElementById('step5PasparturBack').addEventListener('click', () => goToStep(4));
+      document.getElementById('step5PasparturNext').addEventListener('click', () => goToStep(6));
+
+      // ✅ NOVO: Adicionar navegação para Canvas
+      document.getElementById('step5CanvasBack').addEventListener('click', () => goToStep(4));
+      document.getElementById('step5CanvasNext').addEventListener('click', () => goToStep(6));
+
+      // ✅ CORREÇÃO: Adicionar navegação para Double Glass
+      document.getElementById('step5DoubleGlassBack').addEventListener('click', () => goToStep(4));
+      document.getElementById('step5DoubleGlassNext').addEventListener('click', () => goToStep(6));
+      
+      // Checkout navigation
+      document.getElementById('step6Back').addEventListener('click', () => {
+        if (state.selectedType === 'print') {
+          goToStep('5-print');
+        } else {
+          goToStep(`5-${state.selectedFrameType}`);
+        }
+      });
+      document.getElementById('step6Next').addEventListener('click', () => processPayment());
+
+      // Step tabs clicking
+      document.querySelectorAll('.wizard-step').forEach(step => {
+        step.addEventListener('click', function() {
+          const stepNum = parseInt(this.dataset.step);
+          if (stepNum <= getMaxAllowedStep()) {
+            goToStep(stepNum);
+          }
+        });
+      });
+    }
+
+    function goToStep(stepNumber) {
+      console.log('=== goToStep chamado ===');
+      console.log('stepNumber recebido:', stepNumber);
+      console.log('Tipo do stepNumber:', typeof stepNumber);
+      
+      document.querySelectorAll('.wizard-page').forEach(page => {
+        page.classList.remove('active');
+      });
+      
+      let newPage;
+      if (typeof stepNumber === 'string') {
+        console.log('stepNumber é string, procurando página:', stepNumber);
+        newPage = document.querySelector(`[data-page="${stepNumber}"]`);
+        console.log('Página encontrada:', !!newPage);
+        stepNumber = parseInt(stepNumber.split('-')[0]) || stepNumber;
+      } else {
+        console.log('stepNumber é número, procurando página:', stepNumber);
+        newPage = document.querySelector(`[data-page="${stepNumber}"]`);
+        console.log('Página encontrada:', !!newPage);
+      }
+      
+      if (newPage) {
+        newPage.classList.add('active');
+        console.log('Página ativada:', newPage.dataset.page);
+        
+        // CORREÇÃO DIRETA: Se é página de configuração, forçar preview
+        if (newPage.dataset.page && newPage.dataset.page.startsWith('5-') && state.croppedImage) {
+          const frameType = newPage.dataset.page.split('-')[1];
+          // CORREÇÃO: Para double-glass, manter o nome completo
+          const fullFrameType = newPage.dataset.page.replace('5-', '');
+          console.log('🚨 PÁGINA DE CONFIGURAÇÃO ATIVADA - Forçando preview para:', fullFrameType);
+          
+          // Múltiplas tentativas para garantir que funcione
+          setTimeout(() => updatePreview(fullFrameType), 100);
+          setTimeout(() => updatePreview(fullFrameType), 300);
+          setTimeout(() => updatePreview(fullFrameType), 500);
+        }
+      } else {
+        console.log('ERRO: Página não encontrada!');
+      }
+      
+      document.querySelectorAll('.wizard-step').forEach((step, index) => {
+        step.classList.remove('active');
+        if (index + 1 < stepNumber) {
+          step.classList.add('completed');
+        } else {
+          step.classList.remove('completed');
+        }
+      });
+      
+      const activeStep = document.querySelector(`[data-step="${stepNumber}"]`);
+      if (activeStep) {
+        activeStep.classList.add('active');
+      }
+      
+      state.currentStep = stepNumber;
+      
+      if (stepNumber === 2) {
+        console.log('Inicializando cropper...');
+        initializeCropper();
+      } else if (stepNumber === 6) {
+        console.log('Gerando review...');
+        generateReview();
+      } else if (typeof stepNumber === 'string' && stepNumber.startsWith('5-')) {
+        console.log('✅ DETECTADO: Página de configuração!', stepNumber);
+        console.log('Chamando updateConfigurationPage para:', stepNumber);
+        updateConfigurationPage(stepNumber);
+      } else {
+        console.log('Nenhuma ação especial para step:', stepNumber);
+      }
+      
+      // CORREÇÃO REAL: Forçar preview em TODAS as páginas de configuração
+      if (typeof stepNumber === 'string' && stepNumber.startsWith('5-')) {
+        const frameType = stepNumber.split('-')[1];
+        console.log('🎯 FORÇANDO PREVIEW para frame type:', frameType);
+        
+        // Aguardar DOM estar pronto e forçar preview
+        setTimeout(() => {
+          console.log('⏰ Executando timeout para preview');
+          if (state.croppedImage) {
+            console.log('✅ Imagem cropada disponível, chamando updatePreview');
+            updatePreview(frameType);
+            updateSizeInfo(frameType);
+          } else {
+            console.log('❌ ERRO: Imagem cropada não disponível');
+          }
+        }, 300);
+      }
+      
+      console.log('=== Fim goToStep ===');
+    }
+
+    function getMaxAllowedStep() {
+      if (!state.image) return 1;
+      if (!state.croppedImage) return 2;
+      if (!state.selectedType) return 3;
+      if (state.selectedType === 'framed' && !state.selectedFrameType) return 4;
+      return 7;
+    }
+
+    // Type Selection
+    function initializeTypeSelection() {
+      document.querySelectorAll('.type-option').forEach(option => {
+        option.addEventListener('click', function() {
+          document.querySelectorAll('.type-option').forEach(opt => opt.classList.remove('selected'));
+          this.classList.add('selected');
+          
+          state.selectedType = this.dataset.type;
+          document.getElementById('step3Next').disabled = false;
+          calculatePrice();
+        });
+      });
+
+      // Artist discount
+      const artistCheckbox = document.getElementById('artistDiscount');
+      const artistForm = document.getElementById('artistForm');
+      
+      artistCheckbox.addEventListener('change', function() {
+        state.artistDiscount = this.checked;
+        artistForm.style.display = this.checked ? 'block' : 'none';
+        calculatePrice();
+      });
+    }
+
+    function handleTypeSelection() {
+      if (state.selectedType === 'print') {
+        console.log('Navegando para print');
+        goToStep('5-print');
+        
+        // CORREÇÃO: Forçar preview para impressão
+        setTimeout(() => {
+          console.log('Forçando preview para print');
+          if (state.croppedImage) {
+            updatePreview('print');
+          }
+        }, 500);
+      } else if (state.selectedType === 'framed') {
+        goToStep(4);
+      }
+    }
+
+    // Frame Type Selection
+    function initializeFrameTypeSelection() {
+      document.querySelectorAll('.frame-type-option').forEach(option => {
+        option.addEventListener('click', function() {
+          document.querySelectorAll('.frame-type-option').forEach(opt => opt.classList.remove('selected'));
+          this.classList.add('selected');
+          
+          state.selectedFrameType = this.dataset.frameType;
+          document.getElementById('step4Next').disabled = false;
+          calculatePrice();
+        });
+      });
+    }
+
+    function handleFrameTypeSelection() {
+      if (state.selectedFrameType) {
+        console.log('Navegando para frame type:', state.selectedFrameType);
+        
+        // CORREÇÃO: Forçar preview IMEDIATAMENTE antes de navegar
+        if (state.croppedImage) {
+          console.log('Forçando preview ANTES da navegação');
+          // Aguardar navegação e então forçar preview
+          setTimeout(() => {
+            updatePreview(state.selectedFrameType);
+          }, 100);
+        }
+        
+        goToStep(`5-${state.selectedFrameType}`);
+        
+        // CORREÇÃO: Forçar preview APÓS navegação também
+        setTimeout(() => {
+          console.log('Forçando preview APÓS navegação');
+          if (state.croppedImage) {
+            updatePreview(state.selectedFrameType);
+          }
+        }, 500);
+      }
+    }
+
+    // Cropper functionality
+    function initializeCropper() {
+      if (!state.originalImage) return;
+      
+      const cropImage = document.getElementById('cropImage');
+      cropImage.src = state.originalImage;
+      cropImage.style.display = 'block';
+      
+      if (state.cropper) {
+        state.cropper.destroy();
+      }
+      
+      setTimeout(() => {
+        state.cropper = new Cropper(cropImage, {
+          viewMode: 1,
+          dragMode: 'move',
+          aspectRatio: NaN, // Sempre começar livre
+          autoCrop: true,
+          autoCropArea: 1.0, // Crop inicial = imagem completa
+          restore: false,
+          guides: true,
+          center: true,
+          highlight: false,
+          cropBoxMovable: true,
+          cropBoxResizable: true,
+          toggleDragModeOnDblclick: false,
+          zoomable: false, // Desabilitar zoom
+          movable: false, // Imagem fixa
+          scalable: false, // Sem escala
+          rotatable: false // Sem rotação
+        });
+        
+        // Garantir que "Livre" esteja ativo
+        document.querySelectorAll('.aspect-btn').forEach(btn => {
+          btn.classList.remove('active');
+          if (btn.dataset.aspect === 'free') {
+            btn.classList.add('active');
+          }
+        });
+        
+        // Reset config
+        state.config.aspectRatio = 'free';
+        
+        document.querySelectorAll('.aspect-btn').forEach(btn => {
+          btn.addEventListener('click', function() {
+            document.querySelectorAll('.aspect-btn').forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+            
+            const aspect = this.dataset.aspect;
+            state.config.aspectRatio = aspect;
+            
+            if (state.cropper) {
+              const newAspectRatio = aspect === 'free' ? NaN : parseFloat(aspect);
+              state.cropper.setAspectRatio(newAspectRatio);
+            }
+          });
+        });
+      }, 100);
+    }
+
+    function cropAndProceed() {
+      if (!state.cropper) return;
+      
+      const canvas = state.cropper.getCroppedCanvas({
+        width: 800,
+        height: 600,
+        imageSmoothingEnabled: true,
+        imageSmoothingQuality: 'high'
+      });
+      
+      if (canvas) {
+        state.croppedImage = canvas.toDataURL('image/jpeg', 0.9);
+        console.log('Imagem cropada salva:', state.croppedImage ? 'OK' : 'ERRO');
+        
+        // FORÇAR preview em todas as páginas que possam precisar
+        setTimeout(() => {
+          // Tentar atualizar preview de qualquer página ativa
+          const activePage = document.querySelector('.wizard-page.active');
+          if (activePage && activePage.dataset.page && activePage.dataset.page.startsWith('5-')) {
+            const frameType = activePage.dataset.page.split('-')[1];
+            console.log('Forçando preview após crop para:', frameType);
+            updatePreview(frameType);
+          }
+        }, 100);
+        
+        calculatePrice();
+        goToStep(3);
+      }
+    }
+
+    // Frame Configurations
+    function initializeFrameConfigurations() {
+      initializePrintConfiguration();
+      initializeFrameConfiguration('simples');
+      initializeFrameConfiguration('caixa');
+      initializeFrameConfiguration('flutuante');
+      initializeFrameConfiguration('baguete');
+      initializeFrameConfiguration('double-glass'); // ✅ CORREÇÃO: Adicionar double-glass
+      initializeFrameConfiguration('paspatur'); // ✅ NOVO: Adicionar paspatur
+      initializeFrameConfiguration('canvas'); // ✅ NOVO: Adicionar canvas
+    }
+
+    function initializePrintConfiguration() {
+      const paperSelect = document.getElementById('printPaperSelect');
+      paperOptions.forEach(paper => {
+        const option = document.createElement('option');
+        option.value = paper.value;
+        option.textContent = paper.name;
+        paperSelect.appendChild(option);
+      });
+
+      paperSelect.addEventListener('change', function() {
+        state.config.paper = this.value || null;
+        updateSizeConstraints('print');
+        updateSizeInfo('print');
+        updatePreview('print');
+        calculatePrice();
+      });
+
+      setupSizeSlider('print');
+      setupMarginSlider('print');
+      
+      // Mostrar preview inicial
+      if (state.croppedImage) {
+        updatePreview('print');
+        updateSizeInfo('print');
+      }
+      
+      document.getElementById('expressService').addEventListener('change', function() {
+        state.expressService = this.checked;
+        calculatePrice();
+      });
+    }
+
+    function initializeFrameConfiguration(frameType) {
+      const paperSelect = document.getElementById(`paperSelect${capitalize(frameType)}`);
+      
+      // ✅ NOVO: Canvas só aceita um tipo de papel
+      if (frameType === 'canvas') {
+        // Canvas já vem com papel pré-selecionado
+        state.config.paper = 'canson-procanvas';
+        paperSelect.addEventListener('change', function() {
+          state.config.paper = 'canson-procanvas'; // Sempre forçar canvas
+          updateSizeConstraints(frameType);
+          updateSizeInfo(frameType);
+          updatePreview(frameType);
+          calculatePrice();
+        });
+      } else {
+        paperOptions.forEach(paper => {
+          const option = document.createElement('option');
+          option.value = paper.value;
+          option.textContent = paper.name;
+          paperSelect.appendChild(option);
+        });
+
+        paperSelect.addEventListener('change', function() {
+          state.config.paper = this.value || null;
+          updateSizeConstraints(frameType);
+          updateSizeInfo(frameType);
+          updatePreview(frameType);
+          calculatePrice();
+        });
+      }
+
+      setupSizeSlider(frameType);
+      
+      if (frameType === 'simples') {
+        setupGlassOptions(frameType);
+      }
+      
+      if (frameType === 'flutuante') {
+        setupInnerMarginSlider(frameType);
+        setupMarginColorOptions(frameType);
+      }
+      
+      // ✅ CORREÇÃO: Adicionar configuração do slider para double-glass
+      if (frameType === 'double-glass') {
+        setupGlassMarginSlider(frameType);
+      }
+      
+      // ✅ NOVO: Adicionar configurações para paspatur
+      if (frameType === 'paspatur') {
+        setupPasparturSlider(frameType);
+        setupPasparturColorOptions(frameType);
+        setupPasparturGlassOptions(frameType);
+      }
+      
+      setupColorButtons(frameType);
+      
+      // Mostrar preview inicial para molduras
+      if (state.croppedImage) {
+        updatePreview(frameType);
+        updateSizeInfo(frameType);
+      }
+      
+      const expressServiceEl = document.getElementById(`expressService${capitalize(frameType)}`);
+      if (expressServiceEl) {
+        expressServiceEl.addEventListener('change', function() {
+          state.expressService = this.checked;
+          calculatePrice();
+        });
+      }
+    }
+
+    function setupInnerMarginSlider(frameType) {
+      const slider = document.getElementById(`innerMarginSlider${capitalize(frameType)}`);
+      const valueEl = document.getElementById(`innerMarginValue${capitalize(frameType)}`);
+      
+      if (!slider || !valueEl) return;
+
+      slider.addEventListener('input', function() {
+        state.config.innerMargin = parseFloat(this.value);
+        valueEl.textContent = `${this.value} cm`;
+        updatePreview(frameType);
+        calculatePrice();
+      });
+    }
+
+    function setupGlassMarginSlider(frameType) {
+      // ✅ CORREÇÃO: Para double-glass, usar o ID correto
+      let sliderId, valueId;
+      if (frameType === 'double-glass') {
+        sliderId = 'glassMarginSliderDoubleGlass';
+        valueId = 'glassMarginValueDoubleGlass';
+      } else {
+        sliderId = `glassMarginSlider${capitalize(frameType)}`;
+        valueId = `glassMarginValue${capitalize(frameType)}`;
+      }
+      
+      const slider = document.getElementById(sliderId);
+      const valueEl = document.getElementById(valueId);
+      
+      console.log('Configurando slider para:', frameType);
+      console.log('ID procurado slider:', sliderId);
+      console.log('ID procurado value:', valueId);
+      console.log('Slider encontrado:', !!slider);
+      console.log('Value encontrado:', !!valueEl);
+      
+      if (!slider || !valueEl) {
+        console.log(`ERRO: Elementos de margem de vidro não encontrados para: ${frameType}`);
+        return;
+      }
+
+      slider.addEventListener('input', function() {
+        console.log('✅ Slider alterado para:', this.value);
+        state.config.glassMargin = parseFloat(this.value);
+        valueEl.textContent = `${this.value} cm`;
+        updatePreview(frameType);
+        calculatePrice();
+      });
+      
+      console.log('✅ Slider configurado com sucesso');
+    }
+
+    // ✅ NOVO: Configurar slider do paspatur
+    function setupPasparturSlider(frameType) {
+      const slider = document.getElementById(`pasparturSlider${capitalize(frameType)}`);
+      const valueEl = document.getElementById(`pasparturValue${capitalize(frameType)}`);
+      
+      if (!slider || !valueEl) {
+        console.log(`ERRO: Elementos de paspatur não encontrados para: ${frameType}`);
+        return;
+      }
+
+      slider.addEventListener('input', function() {
+        state.config.paspatur = parseFloat(this.value);
+        valueEl.textContent = `${this.value} cm`;
+        updatePreview(frameType);
+        calculatePrice();
+      });
+    }
+
+    // ✅ NOVO: Configurar cores do paspatur
+    function setupPasparturColorOptions(frameType) {
+      const container = document.querySelector(`[data-page="5-${frameType}"] .paspatur-colors`);
+      if (!container) return;
+
+      container.querySelectorAll('.paspatur-color-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+          container.querySelectorAll('.paspatur-color-btn').forEach(b => b.classList.remove('active'));
+          this.classList.add('active');
+          state.config.pasparturColor = this.dataset.color;
+          updatePreview(frameType);
+          calculatePrice();
+        });
+      });
+    }
+
+    // ✅ NOVO: Configurar vidros do paspatur
+    function setupPasparturGlassOptions(frameType) {
+      const glass = document.getElementById(`glass${capitalize(frameType)}`);
+      const antiReflex = document.getElementById(`antiReflex${capitalize(frameType)}`);
+      
+      function updateGlassState(selectedType) {
+        state.config.glassType = selectedType;
+        updatePreview(frameType);
+        calculatePrice();
+      }
+
+      if (glass) {
+        glass.addEventListener('change', function() {
+          if (this.checked) {
+            antiReflex.checked = false;
+            updateGlassState('common');
+          }
+        });
+      }
+
+      if (antiReflex) {
+        antiReflex.addEventListener('change', function() {
+          if (this.checked) {
+            glass.checked = false;
+            updateGlassState('antireflex');
+          }
+        });
+      }
+    }
+
+    function setupMarginColorOptions(frameType) {
+      const radioButtons = document.querySelectorAll(`[data-page="5-${frameType}"] input[name="marginColor"]`);
+      
+      radioButtons.forEach(radio => {
+        radio.addEventListener('change', function() {
+          if (this.checked) {
+            state.config.marginColor = this.value;
+            updatePreview(frameType);
+            calculatePrice();
+          }
+        });
+      });
+    }
+
+    function setupSizeSlider(type) {
+      let sizeSlider, sizeValue;
+      
+      if (type === 'print') {
+        sizeSlider = document.getElementById('printSizeSlider');
+        sizeValue = document.getElementById('printSizeValue');
+      } else {
+        sizeSlider = document.getElementById(`sizeSlider${capitalize(type)}`);
+        sizeValue = document.getElementById(`sizeValue${capitalize(type)}`);
+      }
+      
+      if (!sizeSlider || !sizeValue) {
+        console.log(`Elementos de slider não encontrados para: ${type}`);
+        return;
+      }
+
+      sizeSlider.addEventListener('input', function() {
+        state.config.size = parseInt(this.value);
+        sizeValue.textContent = `${this.value} cm`;
+        updateSizeInfo(type);
+        updatePreview(type);
+        calculatePrice();
+      });
+    }
+
+    function setupMarginSlider(type) {
+      const slider = document.getElementById('printMarginSlider');
+      const valueEl = document.getElementById('printMarginValue');
+      
+      if (!slider || !valueEl) return;
+
+      slider.addEventListener('input', function() {
+        state.config.margin = parseFloat(this.value);
+        valueEl.textContent = `${this.value} cm`;
+        updatePreview(type);
+        calculatePrice();
+      });
+    }
+
+    function setupGlassOptions(frameType) {
+      if (frameType === 'simples') {
+        const noGlass = document.getElementById('noGlassSimples');
+        const glass = document.getElementById('glassSimples');
+        const antiReflex = document.getElementById('antiReflexSimples');
+        
+        function updateGlassState(selectedType) {
+          state.config.glassType = selectedType;
+          updatePreview(frameType);
+          calculatePrice();
+        }
+
+        noGlass.addEventListener('change', function() {
+          if (this.checked) {
+            glass.checked = false;
+            antiReflex.checked = false;
+            updateGlassState('none');
+          }
+        });
+
+        glass.addEventListener('change', function() {
+          if (this.checked) {
+            noGlass.checked = false;
+            antiReflex.checked = false;
+            updateGlassState('common');
+          }
+        });
+
+        antiReflex.addEventListener('change', function() {
+          if (this.checked) {
+            noGlass.checked = false;
+            glass.checked = false;
+            updateGlassState('antireflex');
+          }
+        });
+      }
+    }
+
+    function setupColorButtons(type) {
+      const container = document.querySelector(`[data-page="5-${type}"] .color-options`);
+      if (!container) {
+        console.log(`Container de cores não encontrado para: ${type}`);
+        return;
+      }
+
+      container.querySelectorAll('.color-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+          container.querySelectorAll('.color-btn').forEach(b => b.classList.remove('active'));
+          this.classList.add('active');
+          state.config.frameColor = this.dataset.color;
+          updatePreview(type);
+          calculatePrice();
+        });
+      });
+    }
+
+    function updateConfigurationPage(pageId) {
+      const type = pageId.split('-')[1];
+      console.log('Configurando página:', pageId, 'Tipo:', type);
+      console.log('Estado da imagem cropada:', state.croppedImage ? 'Disponível' : 'Não disponível');
+      
+      updateSizeConstraints(type);
+      updateSizeInfo(type);
+      
+      // FORÇAR preview imediato - SEMPRE
+      console.log('Tentando forçar preview agora...');
+      if (state.croppedImage) {
+        updatePreview(type);
+        console.log('Preview chamado diretamente');
+      } else {
+        console.log('ERRO: Sem imagem cropada para preview');
+      }
+    }
+
+    function updateSizeConstraints(type) {
+      let sizeSlider;
+      
+      if (type === 'print') {
+        sizeSlider = document.getElementById('printSizeSlider');
+      } else {
+        sizeSlider = document.getElementById(`sizeSlider${capitalize(type)}`);
+      }
+      
+      if (!sizeSlider) return;
+
+      const selectedPaper = paperOptions.find(p => p.value === state.config.paper);
+      const maxPaperSize = selectedPaper ? selectedPaper.maxSize : 110;
+      
+      let maxRecommendedSize = maxPaperSize;
+      if (state.image) {
+        const maxRecommended = calculateMaxRecommendedSize(state.image.naturalWidth, state.image.naturalHeight);
+        maxRecommendedSize = Math.min(maxPaperSize, maxRecommended.minSide);
+      }
+      
+      sizeSlider.max = maxRecommendedSize;
+      
+      if (state.config.size > maxRecommendedSize) {
+        state.config.size = maxRecommendedSize;
+        sizeSlider.value = maxRecommendedSize;
+        
+        let valueEl;
+        if (type === 'print') {
+          valueEl = document.getElementById('printSizeValue');
+        } else {
+          valueEl = document.getElementById(`sizeValue${capitalize(type)}`);
+        }
+        
+        if (valueEl) valueEl.textContent = `${maxRecommendedSize} cm`;
+      }
+      
+      const sliderContainer = sizeSlider.parentElement;
+      let limitInfo = sliderContainer.querySelector('.size-limit-info');
+      if (!limitInfo) {
+        limitInfo = document.createElement('div');
+        limitInfo.className = 'size-limit-info';
+        limitInfo.style.cssText = 'font-size: 0.8rem; color: #666; margin-top: 5px;';
+        sliderContainer.appendChild(limitInfo);
+      }
+      
+      if (state.image) {
+        const maxRecommended = calculateMaxRecommendedSize(state.image.naturalWidth, state.image.naturalHeight);
+        limitInfo.textContent = `Máximo recomendado: ${maxRecommended.minSide}cm (150 DPI)`;
+      } else {
+        limitInfo.textContent = `Máximo do papel: ${maxPaperSize}cm`;
+      }
+    }
+
+    function updateSizeInfo(type) {
+      let sizeInfo;
+      
+      if (type === 'print') {
+        sizeInfo = document.getElementById('printSizeInfo');
+      } else {
+        sizeInfo = document.getElementById(`sizeInfo${capitalize(type)}`);
+      }
+      
+      if (!state.image || !sizeInfo) return;
+      
+      if (type === 'print') {
+        const aspectRatio = state.image.naturalWidth / state.image.naturalHeight;
+        const minSide = state.config.size;
+        
+        let imageWidth, imageHeight;
+        if (aspectRatio > 1) {
+          imageWidth = Math.round(minSide * aspectRatio);
+          imageHeight = minSide;
+        } else {
+          imageWidth = minSide;
+          imageHeight = Math.round(minSide / aspectRatio);
+        }
+        
+        const margin = state.config.margin * 2;
+        const paperWidth = imageWidth + margin;
+        const paperHeight = imageHeight + margin;
+        
+        sizeInfo.innerHTML = `
+          <strong>Imagem:</strong> ${imageWidth}cm × ${imageHeight}cm<br>
+          <strong>Papel total:</strong> ${paperWidth}cm × ${paperHeight}cm
+        `;
+      } else {
+        const aspectRatio = state.image.naturalWidth / state.image.naturalHeight;
+        const minSide = state.config.size;
+        
+        let width, height;
+        if (aspectRatio > 1) {
+          width = Math.round(minSide * aspectRatio);
+          height = minSide;
+        } else {
+          width = minSide;
+          height = Math.round(minSide / aspectRatio);
+        }
+        
+        sizeInfo.textContent = `${width}cm × ${height}cm`;
+      }
+    }
+
+    function updatePreview(type) {
+      let previewImage, previewContainer;
+      
+      if (type === 'print') {
+        previewImage = document.getElementById('printPreviewImage');
+        previewContainer = document.getElementById('printPreview');
+      } else {
+        previewImage = document.getElementById(`previewImage${capitalize(type)}`);
+        previewContainer = document.getElementById(`framePreview${capitalize(type)}`);
+      }
+      
+      // CORREÇÃO: Verificar se elementos existem E se há imagem
+      if (!previewImage) {
+        console.log('Preview image não encontrada para:', type);
+        return;
+      }
+      
+      if (!state.croppedImage) {
+        console.log('Imagem cropada não encontrada');
+        return;
+      }
+      
+      console.log('Atualizando preview para:', type);
+      
+      // CORREÇÃO: Garantir que a imagem src seja definida SEMPRE
+      previewImage.src = state.croppedImage;
+      previewImage.style.display = 'block'; // Forçar exibição
+      
+      console.log('Imagem src definida:', previewImage.src ? 'OK' : 'ERRO');
+      
+      previewImage.src = state.croppedImage;
+      
+      if (previewContainer) {
+        previewContainer.style.position = 'relative';
+        previewContainer.style.display = 'flex'; // Garantir que o container seja visível
+      }
+      
+      const maxPreviewSize = 400;
+      
+      let styles = `
+        max-width: ${maxPreviewSize}px !important;
+        max-height: ${maxPreviewSize}px !important;
+        width: auto !important;
+        height: auto !important;
+        object-fit: contain;
+        position: relative;
+        display: block;
+      `;
+      
+      switch (type) {
+        case 'print':
+          // Sempre mostrar preview da imagem, com ou sem papel
+          if (!state.config.paper) {
+            // Preview sem papel - apenas a imagem com borda cinza
+            styles += `
+              border: 6px solid #e0e0e0;
+              box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            `;
+          } else {
+            // Preview com papel - margem branca
+            const margin = state.config.margin;
+            styles += `
+              border: ${margin * 6}px solid white;
+              box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            `;
+          }
+          break;
+        
+        case 'simples':
+          const frameColor = getFrameColor(state.config.frameColor);
+          styles += `
+            outline: 12px solid ${frameColor};
+            outline-offset: 0px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+          `;
+          if (state.config.glassType === 'common') {
+            styles += `filter: brightness(1.02) contrast(1.01);`;
+          } else if (state.config.glassType === 'antireflex') {
+            styles += `filter: brightness(0.98) contrast(1.02);`;
+          }
+          break;
+        
+        case 'caixa':
+          const caixaFrameColor = getFrameColor(state.config.frameColor);
+          styles += `
+            outline: 14px solid ${caixaFrameColor};
+            outline-offset: 0px;
+            box-shadow: 0 12px 35px rgba(0,0,0,0.2);
+            filter: brightness(1.02) contrast(1.01);
+          `;
+          break;
+        
+        // ✅ NOVO: Adicionar case para canvas
+        case 'canvas':
+          const canvasFrameColor = getFrameColor(state.config.frameColor);
+          styles += `
+            outline: 8px solid ${canvasFrameColor};
+            outline-offset: 0px;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+          `;
+          break;
+        
+        case 'flutuante':
+          const flutuanteFrameColor = getFrameColor(state.config.frameColor);
+          const marginColor = state.config.marginColor === 'white' ? '#ffffff' : '#000000';
+          const marginSize = state.config.innerMargin * 6;
+          styles += `
+            border: ${marginSize}px solid ${marginColor};
+            outline: 12px solid ${flutuanteFrameColor};
+            outline-offset: 0px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+            filter: brightness(1.02) contrast(1.01);
+          `;
+          break;
+        
+        case 'baguete':
+          const bagueteFrameColor = getFrameColor(state.config.frameColor);
+          styles += `
+            outline: 12px solid ${bagueteFrameColor};
+            outline-offset: 0px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+            filter: brightness(1.02) contrast(1.01);
+          `;
+          break;
+        
+        // ✅ CORREÇÃO: Adicionar case para double-glass
+        case 'double-glass':
+          const doubleGlassFrameColor = getFrameColor(state.config.frameColor);
+          const glassMarginSize = state.config.glassMargin * 6; // Converter cm para px no preview
+          styles += `
+            border: ${glassMarginSize}px solid rgba(200, 200, 255, 0.1);
+            outline: 12px solid ${doubleGlassFrameColor};
+            outline-offset: 0px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+            filter: brightness(1.02) contrast(1.01);
+            backdrop-filter: blur(0.5px);
+          `;
+          break;
+        
+        // ✅ NOVO: Adicionar case para paspatur
+        case 'paspatur':
+          const pasparturFrameColor = getFrameColor(state.config.frameColor);
+          const pasparturColor = getPasparturColor(state.config.pasparturColor);
+          const pasparturSize = state.config.paspatur * 6; // Converter cm para px no preview
+          styles += `
+            border: ${pasparturSize}px solid ${pasparturColor};
+            outline: 12px solid ${pasparturFrameColor};
+            outline-offset: 0px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+          `;
+          if (state.config.glassType === 'common') {
+            styles += `filter: brightness(1.02) contrast(1.01);`;
+          } else if (state.config.glassType === 'antireflex') {
+            styles += `filter: brightness(0.98) contrast(1.02);`;
+          }
+          break;
+      }
+      
+      previewImage.style.cssText = styles;
+      console.log('Estilos aplicados:', styles.substring(0, 100) + '...');
+      
+      // FORÇAR reload da imagem se necessário
+      if (previewImage.complete && previewImage.naturalHeight === 0) {
+        previewImage.src = previewImage.src; // Force reload
+      }
+    }
+
+    function getFrameColor(colorName) {
+      const colors = {
+        black: '#232323',
+        white: '#ffffff',
+        wood: '#A06323'
+      };
+      return colors[colorName] || colors.black;
+    }
+
+    function getPasparturColor(colorName) {
+      const colors = {
+        white: '#ffffff',
+        black: '#000000',
+        yellow: '#ffd700',
+        red: '#dc3545',
+        blue: '#007bff',
+        green: '#28a745'
+      };
+      return colors[colorName] || colors.white;
+    }
+
+    function capitalize(str) {
+      // Tratar caso especial "double-glass" -> "DoubleGlass"
+      if (str === 'double-glass') {
+        return 'DoubleGlass';
+      }
+      return str.charAt(0).toUpperCase() + str.slice(1);
+    }
+
+    // Shipping functionality
+    function initializeShipping() {
+      const cepInput = document.getElementById('cepInput');
+      const calculateBtn = document.getElementById('calculateShipping');
+      
+      cepInput.addEventListener('input', function() {
+        this.value = this.value.replace(/\D/g, '').replace(/(\d{5})(\d)/, '$1-$2');
+      });
+
+      calculateBtn.addEventListener('click', function() {
+        const cep = cepInput.value.replace(/\D/g, '');
+        if (cep.length === 8) {
+          calculateShippingRates(cep);
+        } else {
+          alert('Por favor, digite um CEP válido');
+        }
+      });
+    }
+
+    function calculateShippingRates(cep) {
+      const btn = document.getElementById('calculateShipping');
+      const originalText = btn.textContent;
+      
+      btn.innerHTML = '<span class="loading"></span> Calculando...';
+      btn.disabled = true;
+      
+      setTimeout(() => {
+        const shippingOptions = [
+          { id: 'jadlog', name: 'JadLog', days: '3-5 dias úteis', price: 25.90 },
+          { id: 'melhorenvio', name: 'Melhor Envio', days: '5-8 dias úteis', price: 18.50 }
+        ];
+        
+        displayShippingOptions(shippingOptions);
+        
+        btn.textContent = originalText;
+        btn.disabled = false;
+      }, 2000);
+    }
+
+    function displayShippingOptions(options) {
+      const container = document.getElementById('shippingOptions');
+      container.style.display = 'grid';
+      container.innerHTML = '';
+      
+      options.forEach(option => {
+        const div = document.createElement('div');
+        div.className = 'shipping-option';
+        div.innerHTML = `
+          <div class="shipping-info">
+            <input type="radio" name="shipping" value="${option.id}" id="shipping-${option.id}">
+            <label for="shipping-${option.id}">
+              <strong>${option.name}</strong><br>
+              <small>${option.days}</small>
+            </label>
+          </div>
+          <div class="shipping-price">R$ ${option.price.toFixed(2)}</div>
+        `;
+        
+        div.addEventListener('click', () => {
+          document.querySelectorAll('.shipping-option').forEach(opt => opt.classList.remove('selected'));
+          div.classList.add('selected');
+          div.querySelector('input').checked = true;
+          
+          state.shipping = { id: option.id, name: option.name, days: option.days, price: option.price };
+          calculatePrice();
+        });
+        
+        container.appendChild(div);
+      });
+    }
+
+    // Review and checkout
+    function generateReview() {
+      const reviewDetails = document.getElementById('reviewDetails');
+      const finalPreview = document.getElementById('finalPreview');
+      
+      let sourcePreview;
+      if (state.selectedType === 'print') {
+        sourcePreview = document.getElementById('printPreview').cloneNode(true);
+      } else {
+        sourcePreview = document.getElementById(`framePreview${capitalize(state.selectedFrameType)}`).cloneNode(true);
+      }
+      
+      finalPreview.innerHTML = '';
+      finalPreview.appendChild(sourcePreview);
+      
+      const details = [];
+      
+      if (state.selectedType === 'print') {
+        const selectedPaper = paperOptions.find(p => p.value === state.config.paper);
+        details.push(['Tipo', 'Apenas impressão']);
+        if (selectedPaper) details.push(['Papel', selectedPaper.name]);
+        details.push(['Tamanho', getSizeDescription()]);
+        details.push(['Margem branca', `${state.config.margin} cm`]);
+      } else {
+        const selectedPaper = paperOptions.find(p => p.value === state.config.paper);
+        details.push(['Tipo', `Moldura - ${getFrameTypeName(state.selectedFrameType)}`]);
+        if (selectedPaper) details.push(['Papel', selectedPaper.name]);
+        details.push(['Tamanho', getSizeDescription()]);
+        
+        if (state.selectedFrameType === 'simples') {
+          if (state.config.glassType === 'common') details.push(['Vidro', 'Vidro comum']);
+          if (state.config.glassType === 'antireflex') details.push(['Vidro', 'Vidro antirreflexo']);
+          if (state.config.glassType === 'none') details.push(['Vidro', 'Sem vidro']);
+        } else if (state.selectedFrameType === 'caixa') {
+          details.push(['Vidro', 'Vidro comum (incluído)']);
+        } else if (['flutuante', 'baguete'].includes(state.selectedFrameType)) {
+          details.push(['Vidro', 'Vidro comum (incluído)']);
+        } else if (state.selectedFrameType === 'double-glass') {
+          details.push(['Vidro', 'Duplo vidro (incluído)']);
+          details.push(['Margem transparente', `${state.config.glassMargin} cm`]);
+        } else if (state.selectedFrameType === 'paspatur') {
+          details.push(['Paspatur', `${state.config.paspatur} cm - ${getPasparturColorName(state.config.pasparturColor)}`]);
+          if (state.config.glassType === 'common') details.push(['Vidro', 'Vidro comum']);
+          if (state.config.glassType === 'antireflex') details.push(['Vidro', 'Vidro antirreflexo']);
+        } else if (state.selectedFrameType === 'canvas') {
+          details.push(['Canvas', 'Com verniz UV especial incluído']);
+        }
+        
+        details.push(['Cor da moldura', getColorName(state.config.frameColor)]);
+      }
+      
+      if (state.artistDiscount) {
+        const discount = state.selectedType === 'print' ? '15%' : '20%';
+        details.push(['Desconto artista', `${discount} (aprovação pendente)`]);
+      }
+      
+      if (state.expressService) {
+        details.push(['Serviço express', '48h (+50%)']);
+      }
+      
+      // Adicionar informação sobre embalagem
+      const maxSide = Math.max(...getDimensions());
+      let packagingInfo = '';
+      let packagingCost = 0;
+      
+      if (state.selectedType === 'framed') {
+        if (state.selectedFrameType === 'canvas' || 
+           (state.selectedFrameType === 'simples' && state.config.glassType === 'none')) {
+          packagingInfo = 'Embalagem padrão';
+          packagingCost = PRICING.packaging.small;
+        } else {
+          if (maxSide > 60) {
+            packagingInfo = 'Embalagem de madeira (proteção para vidro)';
+            packagingCost = PRICING.packaging.large;
+          } else {
+            packagingInfo = 'Embalagem padrão';
+            packagingCost = PRICING.packaging.small;
+          }
+        }
+      } else {
+        packagingInfo = 'Embalagem padrão';
+        packagingCost = PRICING.packaging.small;
+      }
+      
+      details.push(['Embalagem', `${packagingInfo} - R$ ${packagingCost.toFixed(2)}`]);
+      
+      reviewDetails.innerHTML = details.map(([label, value]) => 
+        `<div class="review-row">
+          <span>${label}:</span>
+          <span>${value}</span>
+        </div>`
+      ).join('');
+
+      // Adicionar linha do total final (incluindo embalagem)
+      const finalTotal = state.pricing.subtotal - state.pricing.discount + 
+                         state.pricing.express + state.pricing.shipping + packagingCost;
+      
+      reviewDetails.innerHTML += `
+        <div class="review-row" style="font-weight: 700; font-size: 1.1rem; margin-top: 15px; padding-top: 15px; border-top: 2px solid var(--laranja); color: var(--laranja);">
+          <span>TOTAL FINAL:</span>
+          <span>R$ ${finalTotal.toFixed(2)}</span>
+        </div>
+      `;
+
+      // Form validation
+      const customerName = document.getElementById('customerName');
+      const customerEmail = document.getElementById('customerEmail');
+      const customerPhone = document.getElementById('customerPhone');
+      const customerAddress = document.getElementById('customerAddress');
+      const step6Next = document.getElementById('step6Next');
+
+      function validateForm() {
+        const isValid = customerName.value.trim() !== '' && 
+                       customerEmail.value.trim() !== '' &&
+                       customerPhone.value.trim() !== '' &&
+                       customerAddress.value.trim() !== '' &&
+                       customerEmail.validity.valid &&
+                       state.shipping !== null;
+        step6Next.disabled = !isValid;
+      }
+
+      [customerName, customerEmail, customerPhone, customerAddress].forEach(input => {
+        if (input) input.addEventListener('input', validateForm);
+      });
+    }
+
+    function getSizeDescription() {
+      if (state.selectedType === 'print') {
+        const aspectRatio = state.image.naturalWidth / state.image.naturalHeight;
+        const minSide = state.config.size;
+        
+        let imageWidth, imageHeight;
+        if (aspectRatio > 1) {
+          imageWidth = Math.round(minSide * aspectRatio);
+          imageHeight = minSide;
+        } else {
+          imageWidth = minSide;
+          imageHeight = Math.round(minSide / aspectRatio);
+        }
+        
+        const margin = state.config.margin * 2;
+        const paperWidth = imageWidth + margin;
+        const paperHeight = imageHeight + margin;
+        
+        return `Imagem: ${imageWidth} × ${imageHeight} cm | Papel: ${paperWidth} × ${paperHeight} cm`;
+      } else {
+        const [width, height] = getDimensions();
+        return `${width} × ${height} cm`;
+      }
+    }
+
+    function getFrameTypeName(frameType) {
+      const names = {
+        'simples': 'Montagem Simples',
+        'caixa': 'Montagem Tipo Caixa',
+        'flutuante': 'Montagem Flutuante',
+        'baguete': 'Montagem Baguete',
+        'double-glass': 'Montagem Double Glass',
+        'paspatur': 'Montagem Paspatur',
+        'canvas': 'Montagem Canvas'
+      };
+      return names[frameType] || frameType;
+    }
+
+    function getColorName(colorCode) {
+      const names = {
+        'black': 'Preta',
+        'white': 'Branca',
+        'wood': 'Madeira'
+      };
+      return names[colorCode] || colorCode;
+    }
+
+    function getPasparturColorName(colorCode) {
+      const names = {
+        'white': 'Branco',
+        'black': 'Preto',
+        'yellow': 'Amarelo',
+        'red': 'Vermelho',
+        'blue': 'Azul',
+        'green': 'Verde'
+      };
+      return names[colorCode] || colorCode;
+    }
+
+    // Payment processing
+    function processPayment() {
+      state.customer = {
+        name: document.getElementById('customerName').value,
+        email: document.getElementById('customerEmail').value,
+        phone: document.getElementById('customerPhone').value,
+        address: document.getElementById('customerAddress').value,
+        artistPortfolio: document.getElementById('artistPortfolio')?.value || ''
+      };
+
+      const btn = document.getElementById('step6Next');
+      btn.innerHTML = '<span class="loading"></span> Processando pagamento...';
+      btn.disabled = true;
+
+      setTimeout(() => {
+        console.log('Order data:', {
+          type: state.selectedType,
+          frameType: state.selectedFrameType,
+          config: state.config,
+          pricing: state.pricing,
+          shipping: state.shipping,
+          customer: state.customer,
+          image: state.croppedImage
+        });
+
+        const productionTime = document.getElementById('productionTime');
+        if (state.expressService) {
+          productionTime.textContent = '48 horas (serviço express)';
+        } else if (state.selectedType === 'print') {
+          productionTime.textContent = 'até 5 dias úteis';
+        } else {
+          productionTime.textContent = 'até 10 dias úteis';
+        }
+
+        goToStep(7);
+      }, 3000);
+    }
+
+    // Função para envio do formulário via mailto
+    function enviarFormularioContato(e) {
+      e.preventDefault();
+      
+      const nome = document.getElementById('form-nome').value.trim();
+      const telefone = document.getElementById('form-telefone').value.trim();
+      const mensagem = document.getElementById('form-mensagem').value.trim();
+      
+      if (!nome || !mensagem) {
+        alert("Por favor, preencha pelo menos o nome e a mensagem.");
+        return;
+      }
+      
+      const corpo = encodeURIComponent(`Nome: ${nome}\nTelefone: ${telefone}\nMensagem: ${mensagem}`);
+      const mailtoLink = `mailto:arte@estudioabc.com.br?subject=Contato via site Estudio ABC&body=${corpo}`;
+      
+      window.location.href = mailtoLink;
+    }
+  </script>
+</body>
+</html>

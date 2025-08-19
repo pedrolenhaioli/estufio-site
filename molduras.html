@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Molduras Artesanais — Estudio ABC</title>
+  <meta name="description" content="Molduraria Fine Art premium com montagem conservativa, vidro museológico e atendimento personalizado." />
+  
+  <!-- Fonte Montserrat (padrão do estudio) -->
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --laranja: #F15A29;
+      --cinza: #fcfcfc;
+      --cinza-claro: #f6f6f7;
+      --cinza-medio: #d9d9d9;
+      --cinza-texto: #7b7b7b;
+      --borda: #e0e0e0;
+    }
+    
+    * {
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: 'Montserrat', Arial, sans-serif;
+      background: var(--cinza);
+      margin: 0;
+      padding: 0;
+      color: #232323;
+      line-height: 1.5;
+    }
+    
+    /* Header */
+    header {
+      background: #fff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 24px 60px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+    }
+    
+    .logo-block {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-width: 150px;
+      line-height: 1.12;
+    }
+    
+    .logo-name {
+      font-family: Tahoma, Geneva, Verdana, sans-serif;
+      font-style: normal;
+      font-weight: normal;
+      font-size: 1.45rem;
+      color: #222;
+      letter-spacing: 0.03em;
+      margin-bottom: 0;
+      text-align: center;
+      text-transform: none;
+    }
+    
+    .logo-sub {
+      font-family: Tahoma, Geneva, Verdana, sans-serif;
+      font-style: normal;
+      font-weight: normal;
+      font-size: 0.82rem;
+      color: #666;
+      letter-spacing: 0.09em;
+      text-transform: lowercase;
+      text-align: center;
+      margin: 0;
+      padding: 0;
+    }
+    
+    nav a {
+      margin-left: 30px;
+      font-weight: 500;
+      color: #555;
+      text-decoration: none;
+      font-size: 0.875rem;
+      transition: color .3s;
+      letter-spacing: .05em;
+    }
+    
+    nav a:hover {
+      color: #F15A29;
+      text-decoration: underline;
+    }
+    
+    nav a.active {
+      color: #F15A29;
+      text-decoration: underline;
+    }
+
+    /* Banner padrão */
+    .banner-img-wrap {
+      width: 100vw;
+      height: 62vh;
+      min-height: 300px;
+      max-height: 420px;
+      position: relative;
+      overflow: hidden;
+      margin: 0 0 12px 0;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #ecebe6;
+    }
+    
+    .banner-img {
+      width: 100vw;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 48%;
+      display: block;
+      margin: 0;
+      border: none;
+      filter: brightness(0.96);
+    }
+
+    /* Container geral com alinhamento e largura fixos */
+    .content-container {
+      max-width: 1100px;
+      margin: 62px auto 38px auto;
+      padding: 0 3vw;
+      box-sizing: border-box;
+    }
+
+    /* Título e Subtítulo — borda laranja lateral (sem alterar largura) */
+    .main-feature-title {
+      font-size: 2.3rem;
+      font-weight: 750;
+      color: #1a1a1a;
+      margin: 0 0 7px 0;
+      line-height: 1.13;
+      letter-spacing: .012em;
+      text-align: left;
+      border-left: 4px solid #F15A29;
+      padding-left: 14px;
+      box-sizing: border-box;
+      display: inline-block;
+      max-width: 100%;
+    }
+    
+    .main-feature-highlight {
+      font-size: 1.21rem;
+      color: #232323;
+      font-weight: 600;
+      margin: 0 0 24px 0;
+      line-height: 1.28;
+      letter-spacing: .009em;
+      text-align: left;
+      border-left: 4px solid #F15A29;
+      padding-left: 14px;
+      box-sizing: border-box;
+      display: inline-block;
+      max-width: 100%;
+    }
+
+    /* Corpo principal abaixo do título/subtítulo */
+    .main-feature-block {
+      border-bottom: 1px solid #e6e6e6;
+      padding-bottom: 40px;
+    }
+    
+    .text-picture-wrapper {
+      display: flex;
+      flex-direction: row;
+      gap: 40px;
+      justify-content: flex-start;
+      align-items: flex-start;
+      width: 100%;
+      box-sizing: border-box;
+    }
+    
+    .main-feature-text {
+      flex: 2 1 500px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 22px;
+      margin: 0 0 18px 0;
+      color: #111;
+      width: 100%;
+    }
+    
+    .main-feature-desc {
+      font-size: 1.11rem;
+      font-weight: 400;
+      line-height: 1.85;
+      letter-spacing: .012em;
+      max-width: 760px;
+      width: 100%;
+      text-align: left;
+      margin: 0 0 14px 0;
+      color: #888;
+    }
+    
+    .main-feature-img-vert {
+      flex: 1 1 300px;
+      min-width: 230px;
+      max-width: 320px;
+      height: 450px;
+      object-fit: cover;
+      margin: 0;
+      box-shadow: 0 2px 16px rgba(80,90,100,0.10);
+      border-radius: 0;
+      display: block;
+    }
+    
+    .main-feature-img-horiz {
+      width: 100%;
+      max-width: 720px;
+      height: 235px;
+      object-fit: cover;
+      border-radius: 0;
+      margin: 28px auto 0 auto;
+      box-shadow: 0 2px 16px rgba(80,90,100,0.10);
+      display: block;
+      box-sizing: border-box;
+    }
+
+    /* Galeria centralizada com mesma largura */
+    .moldura-gallery-grid {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin: 45px 0 8px 0;
+      max-width: 1100px;
+      margin-left: auto;
+      margin-right: auto;
+      box-sizing: border-box;
+    }
+    
+    .moldura-gallery-thumb {
+      width: 220px;
+      height: 160px;
+      object-fit: cover;
+      background: #f7f5f3;
+      border-radius: 0;
+      border: 1px solid #eee;
+      box-shadow: 0 2px 14px rgba(80,70,70,0.10);
+      transition: transform .13s, box-shadow .15s;
+      cursor: pointer;
+    }
+    
+    .moldura-gallery-thumb:hover {
+      transform: scale(1.045);
+    }
+    
+    .gallery-caption {
+      text-align: center;
+      color: #666;
+      font-size: .99rem;
+      margin-bottom: 32px;
+      max-width: 1100px;
+      margin-left: auto;
+      margin-right: auto;
+      box-sizing: border-box;
+    }
+
+    /* Modal */
+    #gallery-modal {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; width: 100vw; height: 100vh;
+      background: rgba(0,0,0,0.8);
+      justify-content: center;
+      align-items: center;
+      z-index: 3000;
+    }
+    
+    #gallery-modal.active {
+      display: flex;
+    }
+    
+    #modal-image {
+      max-width: 90vw;
+      max-height: 85vh;
+      border-radius: 4px;
+      box-shadow: 0 0 30px rgba(0,0,0,0.7);
+    }
+    
+    #modal-close, #modal-prev, #modal-next {
+      position: absolute;
+      background: none;
+      border: none;
+      color: white;
+      cursor: pointer;
+      font-size: 2.5rem;
+      padding: 0;
+      user-select: none;
+    }
+    
+    #modal-close {
+      top: 20px;
+      right: 20px;
+      font-size: 3rem;
+    }
+    
+    #modal-prev {
+      top: 50%;
+      left: 20px;
+      transform: translateY(-50%);
+    }
+    
+    #modal-next {
+      top: 50%;
+      right: 20px;
+      transform: translateY(-50%);
+    }
+
+    /* ===== SEÇÃO FALE CONOSCO - FOOTER PADRÃO ===== */
+    .contato-rodape {
+      background: #333333;
+      border-top: 1px solid #555555;
+      padding: 32px 16px 32px 16px;
+      margin-top: 50px;
+      color: #f0f0f0;
+      font-weight: 500;
+    }
+    
+    .contato-rodape h2 {
+      color: #F15A29;
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 20px;
+      border-left: 4px solid #F15A29;
+      padding-left: 12px;
+      max-width: 950px;
+      margin-left: auto;
+      margin-right: auto;
+      text-align: left;
+    }
+    
+    .contato-bloco {
+      max-width: 950px;
+      margin: 0 auto;
+      display: flex;
+      gap: 32px;
+      flex-wrap: nowrap;
+      justify-content: space-between;
+      align-items: stretch;
+      color: #f0f0f0;
+      min-height: 420px;
+    }
+    
+    .contato-info-col {
+      flex: 1 1 300px;
+      min-width: 280px;
+      line-height: 1.6;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      text-align: left;
+    }
+    
+    .contato-info-col strong {
+      font-size: 1.1rem;
+      display: block;
+      margin-bottom: 12px;
+      color: #fff;
+      text-align: left;
+    }
+    
+    .contato-info-col .address-text {
+      margin-bottom: 28px;
+      color: #fff;
+      font-size: 1rem;
+      line-height: 1.4;
+      text-align: left;
+    }
+    
+    .contato-mapa-iframe {
+      border: 0;
+      border-radius: 7px;
+      width: 100%;
+      height: 270px;
+      min-height: 200px;
+      box-shadow: 0 1.5px 11px rgba(120,120,120,0.09);
+      margin-bottom: 26px;
+      flex-shrink: 0;
+      display: block;
+    }
+    
+    .contato-links {
+      display: flex;
+      gap: 28px;
+      justify-content: center;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    
+    .contato-btn {
+      border: 1.5px solid #f0f0f0;
+      color: #f0f0f0;
+      padding: 7px 18px;
+      border-radius: 5px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 1rem;
+      background: transparent;
+      transition: color .13s, border .13s, background .10s;
+      cursor: pointer;
+    }
+    
+    .contato-btn:hover,
+    .contato-btn:focus {
+      color: #F15A29;
+      border-color: #F15A29;
+      background: #1a1a1a;
+    }
+    
+    /* FORMULÁRIO MELHORADO */
+    .contato-form-col {
+      flex: 1 1 320px;
+      min-width: 280px;
+      background: #3a3a3a;
+      border-radius: 12px;
+      padding: 25px 25px 20px 25px;
+      box-sizing: border-box;
+      color: #f0f0f0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+      border: 1px solid #4a4a4a;
+    }
+    
+    .contato-form-col form {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    
+    .contato-form-col label {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: #f0f0f0;
+      display: block;
+    }
+    
+    .contato-form-col input,
+    .contato-form-col textarea {
+      width: 100%;
+      padding: 12px 15px;
+      border: 1px solid #666666;
+      border-radius: 6px;
+      background: #2a2a2a;
+      color: #f0f0f0;
+      font-size: 0.98rem;
+      box-sizing: border-box;
+      resize: vertical;
+      outline: none;
+      transition: all 0.3s ease;
+      font-family: inherit;
+    }
+    
+    .contato-form-col input::placeholder,
+    .contato-form-col textarea::placeholder {
+      color: #aaaaaa;
+    }
+    
+    .contato-form-col input:focus,
+    .contato-form-col textarea:focus {
+      border-color: #F15A29;
+      background: #333333;
+      box-shadow: 0 0 0 2px rgba(241, 90, 41, 0.2);
+    }
+    
+    .contato-form-col textarea {
+      min-height: 100px;
+      max-height: 200px;
+    }
+    
+    .contato-form-col button[type="submit"] {
+      margin-top: 8px;
+      background: linear-gradient(135deg, #F15A29, #e74c3c);
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 1.05rem;
+      padding: 12px 0;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    
+    .contato-form-col button[type="submit"]:hover,
+    .contato-form-col button[type="submit"]:focus {
+      background: linear-gradient(135deg, #e74c3c, #d44820);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 15px rgba(241, 90, 41, 0.3);
+    }
+    
+    /* Footer Copyright */
+    .footer-copyright {
+      background: #1a1a1a;
+      color: #999999;
+      text-align: center;
+      padding: 15px;
+      font-size: 0.85rem;
+      border-top: 1px solid #404040;
+    }
+
+    /* Responsividade */
+    @media (max-width:950px) {
+      header {
+        padding: 18px 22px;
+      }
+      
+      nav a {
+        margin-left: 15px;
+      }
+      
+      .main-feature-title,
+      .main-feature-highlight {
+        padding-left: 10px;
+        border-left-width: 3px;
+      }
+      
+      .main-feature-title {
+        font-size: 1.75rem;
+      }
+      
+      .main-feature-highlight {
+        font-size: 1rem;
+        max-width: 95vw;
+      }
+      
+      .content-container {
+        max-width: 95vw;
+      }
+      
+      .main-feature-block {
+        padding: 0 2vw 24px 2vw;
+      }
+      
+      .main-feature-img-vert {
+        max-width: 95vw;
+        height: 54vw;
+        min-width: 110px;
+        min-height: 130px;
+      }
+      
+      .text-picture-wrapper {
+        flex-direction: column;
+        gap: 16px;
+      }
+      
+      .moldura-gallery-grid {
+        max-width: 95vw;
+      }
+      
+      .gallery-caption {
+        max-width: 95vw;
+      }
+      
+      .contato-bloco {
+        flex-direction: column;
+        min-height: auto;
+      }
+      
+      .contato-info-col,
+      .contato-form-col {
+        min-width: 100%;
+        margin-bottom: 24px;
+      }
+      
+      .contato-links {
+        margin-bottom: 0;
+      }
+      
+      .contato-mapa-iframe {
+        height: 240px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo-block">
+      <a href="index.html" style="text-decoration: none; color: inherit; display: flex; flex-direction: column; align-items: center;">
+        <span class="logo-name">estudioabc</span>
+        <span class="logo-sub">fineart/photo</span>
+      </a>
+    </div>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="apresentacao.html">Apresentação</a>
+      <a href="papeis.html">Papéis</a>
+      <a href="molduras.html" class="active">Molduras</a>
+      <a href="digitalizacao.html">Digitalização</a>
+      <a href="simulador.html">Simulador</a>
+    </nav>
+  </header>
+
+  <div class="banner-img-wrap">
+    <img src="banner_molduras.jpg" alt="Banner molduraria fine art" class="banner-img" id="banner-anim" />
+  </div>
+
+  <main class="content-container">
+
+    <div class="main-feature-title">
+      Molduraria Especializada
+    </div>
+    <div class="main-feature-highlight">
+      Atendimento próximo, processos técnicos rigorosos e possibilidades criadas sob medida – sua obra pronta para acervos, exposições e colecionadores.
+    </div>
+
+    <div class="main-feature-block">
+
+      <div class="text-picture-wrapper">
+        <div class="main-feature-text">
+          <div class="main-feature-desc">
+            Ao unir molduraria e impressão Fine Art, o Estudioabc garante um ciclo de produção integralmente controlado: da seleção dos materiais à montagem final. Trabalhamos em diálogo constante com artistas e colecionadores para definir juntos cada aspecto – perfil da moldura, medidas personalizadas, tipos de vidro (incluindo museológico anti-UV), passe-partout de algodão puro e técnicas conservativas.<br><br>
+            Nossa oficina executa cada montagem segundo protocolos museológicos: insumos certificados, montagem reversível, proteção UV, acabamento premium e certificado técnico opcional. O resultado é durabilidade, estética superior e absoluta confiança para circular em acervos, salões e galerias.
+          </div>
+        </div>
+        <img src="moldura_vertical.jpg" alt="Detalhe vertical de montagem de quadro Fine Art" class="main-feature-img-vert" />
+      </div>
+
+      <img src="moldura_horizontal.jpg" alt="Montagem horizontal Fine Art" class="main-feature-img-horiz" />
+
+    </div>
+
+    <span class="divider"></span>
+    <br><br>
+    <h3 class="gallery-title" style="text-align: left; margin-left: 0;">Galeria: exemplos de montagem e detalhes artesanais</h3>
+    <div class="moldura-gallery-grid">
+      <img src="galeria_moldura_1.jpg" alt="Caixa em madeira natural com vidro museológico" class="moldura-gallery-thumb" tabindex="0" data-index="0" />
+      <img src="galeria_moldura_2.jpg" alt="Detalhe: folha gold e acabamento laqueado" class="moldura-gallery-thumb" tabindex="0" data-index="1" />
+      <img src="galeria_moldura_3.jpg" alt="Montagem com passe-partout algodão" class="moldura-gallery-thumb" tabindex="0" data-index="2" />
+      <img src="galeria_moldura_4.jpg" alt="Moldura preta, perfil clássico e vidro antirreflexo" class="moldura-gallery-thumb" tabindex="0" data-index="3" />
+      <img src="galeria_moldura_5.jpg" alt="Mix de molduras personalizadas contemporâneas" class="moldura-gallery-thumb" tabindex="0" data-index="4" />
+      <img src="galeria_moldura_6.jpg" alt="Obra emoldurada pronta para exposição" class="moldura-gallery-thumb" tabindex="0" data-index="5" />
+      <img src="galeria_moldura_7.jpg" alt="Novo detalhe de molduraria 1" class="moldura-gallery-thumb" tabindex="0" data-index="6" />
+      <img src="galeria_moldura_8.jpg" alt="Novo detalhe de molduraria 2" class="moldura-gallery-thumb" tabindex="0" data-index="7" />
+    </div>
+    <div class="gallery-caption">
+      <strong>Inspire-se:</strong> Todos esses formatos podem ser adaptados ao perfil da sua obra.<br />
+      Agende uma visita para ver de perto amostras e discutir um projeto sob medida.
+    </div>
+
+  </main>
+
+  <!-- Modal para ampliar imagens -->
+  <div id="gallery-modal" aria-hidden="true" role="dialog" aria-label="Galeria de imagens">
+    <button id="modal-close" aria-label="Fechar galeria">&times;</button>
+    <button id="modal-prev" aria-label="Imagem anterior">&#10094;</button>
+    <img id="modal-image" src="" alt="">
+    <button id="modal-next" aria-label="Próxima imagem">&#10095;</button>
+  </div>
+
+  <!-- Seção Fale Conosco -->
+  <section class="contato-rodape" aria-label="Fale conosco">
+    <h2>Fale conosco</h2>
+    <div class="contato-bloco">
+      <div class="contato-info-col">
+        <strong>Endereço do Estúdio</strong>
+        <div class="address-text">
+          Rua das Laranjeiras, 923 — Bairro Campestre<br />
+          Santo André — SP
+        </div>
+        <iframe
+          class="contato-mapa-iframe"
+          src="https://www.google.com/maps?q=Rua+das+Laranjeiras,+923,+Bairro+Campestre,+Santo+André,+SP&output=embed"
+          allowfullscreen=""
+          loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade"
+          title="Mapa do Estudio ABC"
+        ></iframe>
+        <div class="contato-links">
+          <a class="contato-btn" href="https://wa.me/5511965698339?text=Olá,%20acabei%20de%20visitar%20o%20site%20do%20Estudio%20ABC%20e%20gostaria%20de%20falar%20com%20vocês." target="_blank" rel="noopener" aria-label="WhatsApp">
+            WhatsApp
+          </a>
+          <a class="contato-btn" href="https://instagram.com/fineart.estudioabc" target="_blank" rel="noopener" aria-label="Instagram">
+            Instagram
+          </a>
+        </div>
+      </div>
+      <div class="contato-form-col">
+        <form id="form-contato" autocomplete="off" onsubmit="enviarFormularioContato(event)">
+          <label for="form-nome">Nome *</label>
+          <input type="text" id="form-nome" name="nome" placeholder="Seu nome completo" required />
+          <label for="form-telefone">Telefone</label>
+          <input type="tel" id="form-telefone" name="telefone" placeholder="(XX) XXXXX-XXXX" />
+          <label for="form-mensagem">Mensagem *</label>
+          <textarea id="form-mensagem" name="mensagem" placeholder="Descreva seu projeto, dúvidas ou orçamento" required></textarea>
+          <button type="submit">Enviar mensagem</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer Copyright -->
+  <footer class="footer-copyright">
+    &copy; 2025 estudioabc. Todos os direitos reservados.
+  </footer>
+
+  <script>
+    (() => {
+      const modal = document.getElementById('gallery-modal');
+      const modalImage = document.getElementById('modal-image');
+      const modalClose = document.getElementById('modal-close');
+      const modalPrev = document.getElementById('modal-prev');
+      const modalNext = document.getElementById('modal-next');
+      const galleryImages = document.querySelectorAll('.moldura-gallery-thumb');
+      let currentIndex = 0;
+
+      function openModal(index) {
+        currentIndex = index;
+        modalImage.src = galleryImages[currentIndex].src;
+        modalImage.alt = galleryImages[currentIndex].alt;
+        modal.classList.add('active');
+        modal.setAttribute('aria-hidden', 'false');
+        document.body.style.overflow = 'hidden'; // desabilita scroll do body
+        modalClose.focus();
+      }
+
+      function closeModal() {
+        modal.classList.remove('active');
+        modal.setAttribute('aria-hidden', 'true');
+        document.body.style.overflow = 'initial';
+        galleryImages[currentIndex].focus();
+      }
+
+      function showPrev() {
+        currentIndex = (currentIndex === 0) ? galleryImages.length - 1 : currentIndex - 1;
+        modalImage.src = galleryImages[currentIndex].src;
+        modalImage.alt = galleryImages[currentIndex].alt;
+      }
+
+      function showNext() {
+        currentIndex = (currentIndex === galleryImages.length - 1) ? 0 : currentIndex + 1;
+        modalImage.src = galleryImages[currentIndex].src;
+        modalImage.alt = galleryImages[currentIndex].alt;
+      }
+
+      galleryImages.forEach((img, idx) => {
+        img.addEventListener('click', () => openModal(idx));
+        img.addEventListener('keypress', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            openModal(idx);
+          }
+        });
+      });
+
+      modalClose.addEventListener('click', closeModal);
+      modalPrev.addEventListener('click', showPrev);
+      modalNext.addEventListener('click', showNext);
+
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) {
+          closeModal();
+        }
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (modal.classList.contains('active')) {
+          if (e.key === 'Escape') {
+            closeModal();
+          } else if (e.key === 'ArrowLeft') {
+            showPrev();
+          } else if (e.key === 'ArrowRight') {
+            showNext();
+          }
+        }
+      });
+    })();
+
+    // Função para envio do formulário via mailto
+    function enviarFormularioContato(e) {
+      e.preventDefault();
+      
+      const nome = document.getElementById('form-nome').value.trim();
+      const telefone = document.getElementById('form-telefone').value.trim();
+      const mensagem = document.getElementById('form-mensagem').value.trim();
+      
+      if (!nome || !mensagem) {
+        alert("Por favor, preencha pelo menos o nome e a mensagem.");
+        return;
+      }
+      
+      const corpo = encodeURIComponent(`Nome: ${nome}\nTelefone: ${telefone}\nMensagem: ${mensagem}`);
+      const mailtoLink = `mailto:arte@estudioabc.com.br?subject=Contato via site Estudio ABC&body=${corpo}`;
+      
+      window.location.href = mailtoLink;
+    }
+  </script>
+</body>
+</html>
